@@ -13,7 +13,7 @@
 <link rel="icon" href="icons/monster.svg" type="image/svg+xml">
 <link rel="alternate icon" href="icons/icon-192.png">
 <title>KaloriBank</title>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('kk-theme')||'auto'}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('kk-theme')||'auto';var L=localStorage.getItem('kk-layout')||'auto';document.documentElement.dataset.layout=(L==='desk'||(L==='auto'&&innerWidth>=1100))?'desk':'mob'}catch(e){}</script>
 <style>
 :root{--bg:#0d1220;--card:#161d2f;--card2:#1e2741;--line:rgba(255,255,255,.08);--text:#e9edf6;--muted:#8e9ab7;--gold:#f4b942;--gold2:#ffd77a;--green:#3ddc97;--red:#ff6b6b;--blue:#5aa9ff;--track:#26304d;--hdr:rgba(13,18,32,.9);--toast:#232d4a;--notebg:rgba(90,169,255,.08);--notetx:#cfe3ff;--r:18px}
 :root[data-theme=light]{--bg:#f2f4f8;--card:#fff;--card2:#eceff5;--line:rgba(0,0,0,.12);--text:#0a0e18;--muted:#46506a;--gold:#9a5a00;--gold2:#c77d00;--green:#08784f;--red:#c11f1f;--blue:#1d5cc0;--track:#d9deea;--hdr:rgba(242,244,248,.94);--toast:#fff;--notebg:rgba(29,92,192,.08);--notetx:#0f3366}
@@ -197,6 +197,34 @@ code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px;wo
 .calbox{background:var(--card2);border-radius:12px;padding:12px;margin-top:10px}
 .calbox .big2{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
 .hint{font-size:12px;color:var(--muted)}
+/* ---------- düzen: mobil (varsayılan) / masaüstü ---------- */
+.col{display:contents}
+@media (max-width:699px){#layoutBtn{display:none}}
+html[data-layout=desk] body{padding:0 0 28px 92px}
+html[data-layout=desk] header{padding-left:22px;padding-right:22px}
+html[data-layout=desk] .tabbar{top:0;bottom:0;right:auto;width:92px;flex-direction:column;justify-content:flex-start;gap:4px;padding:14px 8px;border-top:0;border-right:1px solid var(--line)}
+html[data-layout=desk] .tabbar button{flex:0 0 auto;padding:10px 0;border-radius:12px;font-size:11.5px}
+html[data-layout=desk] .tabbar button.active{background:var(--card)}
+html[data-layout=desk] .tabbar button:hover{color:var(--text)}
+html[data-layout=desk] main{max-width:1880px;padding:6px 22px}
+html[data-layout=desk] .card{margin:0 0 16px}
+html[data-layout=desk] main>.view>.card:first-child,html[data-layout=desk] .sp>.card:first-child{margin-top:14px}
+html[data-layout=desk] #v-home.active{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.9fr);gap:0 16px;align-items:start;padding-top:14px}
+html[data-layout=desk] #v-home .col{display:block;min-width:0}
+html[data-layout=desk] #v-home .quick{margin:0 0 16px}
+html[data-layout=desk] #v-home .quick{grid-template-columns:repeat(4,1fr)}
+html[data-layout=desk] #statsWrap,html[data-layout=desk] #scaleWrap{columns:3 380px;column-gap:16px}
+html[data-layout=desk] #statsWrap>.card,html[data-layout=desk] #scaleWrap>.card{break-inside:avoid;margin:0 0 16px}
+html[data-layout=desk] #scaleWrap>.card.wide{column-span:all}
+html[data-layout=desk] .mtrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 28px;align-items:start}
+html[data-layout=desk] .mtrgrid .mtr{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+html[data-layout=desk] #v-settings.active{columns:2 420px;column-gap:16px;padding-top:14px}
+html[data-layout=desk] #v-settings>.card{break-inside:avoid;margin:0 0 16px}
+html[data-layout=desk] #v-add,html[data-layout=desk] #v-history{max-width:900px;margin:0 auto}
+html[data-layout=desk] #sp-gun{max-width:1200px}
+html[data-layout=desk] #daysWrap .stbl.dense{font-size:13px}html[data-layout=desk] #daysWrap .stbl.dense td{padding:7px 6px}html[data-layout=desk] #daysWrap .stbl.dense th{font-size:11px;padding:6px}
+html[data-layout=desk] .stbl.dense td:first-child br{display:none}
+html[data-layout=desk] #toast{left:calc(50% + 46px)}
 .stbl.dense{font-size:11.5px}.stbl.dense th{font-size:10px;padding:6px 2px}.stbl.dense td{padding:5px 2px}
 .stbl.dense td:first-child{line-height:1.15}.stbl.dense .muted{font-size:10.5px}
 </style>
@@ -206,12 +234,13 @@ code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px;wo
 
 <header>
   <div class="brand"><span class="mon" data-mon></span><b>Kalori<span>Bank</span></b></div>
-  <div class="hdr-r"><span class="sync" id="sync">yükleniyor…</span><button class="iconbtn" id="themeBtn" aria-label="Tema">🌓</button></div>
+  <div class="hdr-r"><span class="sync" id="sync">yükleniyor…</span><button class="iconbtn" id="layoutBtn" aria-label="Düzen" title="Masaüstü / mobil düzen">🖥️</button><button class="iconbtn" id="themeBtn" aria-label="Tema">🌓</button></div>
 </header>
 
 <main>
   <!-- ANA SAYFA -->
   <section class="view active" id="v-home">
+   <div class="col">
     <div id="unclosed"></div>
     <div class="card" id="hero"></div>
     <div class="quick">
@@ -221,12 +250,17 @@ code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px;wo
       <button class="btn" data-go="add" data-form="vacation">🧳 Tatil</button>
     </div>
     <div class="card" id="today"></div>
+   </div>
+   <div class="col">
     <div class="card" id="forecast"></div>
     <div class="card" id="scaleCard"></div>
     <div class="card" id="chartCard"></div>
+   </div>
+   <div class="col">
     <div class="card" id="vitrin"></div>
     <div class="card" id="nextBadges"></div>
     <div class="card" id="fact"></div>
+   </div>
   </section>
 
   <!-- EKLE -->
@@ -408,6 +442,9 @@ code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px;wo
       <h2>Görünüm</h2>
       <div class="seg" id="themeSeg"><button data-t="auto">🌓 Otomatik</button><button data-t="light">☀️ Açık</button><button data-t="dark">🌙 Koyu</button></div>
       <p class="muted small">Açık tema güneş altında ve güneş gözlüğüyle daha net okunur. Bu ayar cihaza özeldir.</p>
+      <label>Düzen</label>
+      <div class="seg" id="layoutSeg"><button data-l="auto">🔄 Otomatik</button><button data-l="desk">🖥️ Masaüstü</button><button data-l="mob">📱 Mobil</button></div>
+      <p class="muted small">Otomatik: ekran 1100 pikselden genişse masaüstü düzeni (solda menü, yan yana paneller), daha darsa telefon düzeni. Bu ayar da cihaza özeldir.</p>
     </div>
     <div class="card">
       <h2>Program</h2>
@@ -531,6 +568,17 @@ $('#themeBtn').addEventListener('click',()=>{ const c=document.documentElement.d
 $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-t]'); if(b) applyTheme(b.dataset.t);});
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>applyTheme(document.documentElement.dataset.theme));
 applyTheme(document.documentElement.dataset.theme||'auto');
+/* ---------- düzen (cihaza özel): auto = 1100 px ve üstü masaüstü ---------- */
+let layoutPref='auto'; try{ layoutPref=localStorage.getItem('kk-layout')||'auto'; }catch(e){}
+function applyLayout(p=layoutPref){ layoutPref=p; try{ localStorage.setItem('kk-layout',p); }catch(e){}
+  const desk=p==='desk'||(p==='auto'&&innerWidth>=1100), cur=document.documentElement.dataset.layout, nw=desk?'desk':'mob';
+  document.documentElement.dataset.layout=nw;
+  $('#layoutBtn').textContent=desk?'📱':'🖥️'; $('#layoutBtn').title=desk?'Mobil düzene geç':'Masaüstü düzenine geç';
+  $$('#layoutSeg button').forEach(b=>b.classList.toggle('active',b.dataset.l===p)); return cur!==nw; }
+$('#layoutBtn').addEventListener('click',()=>{ const d=document.documentElement.dataset.layout==='desk'; applyLayout(d?'mob':'desk'); toast(d?'📱 Mobil düzen (Ayarlar → Düzen → Otomatik ile geri alınır)':'🖥️ Masaüstü düzeni',2200); });
+$('#layoutSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-l]'); if(b) applyLayout(b.dataset.l); });
+addEventListener('resize',()=>{ if(layoutPref==='auto') applyLayout('auto'); });
+applyLayout();
 
 /* ---------- aktiviteler ---------- */
 const ACTS={
@@ -1027,7 +1075,7 @@ function renderHome(st){
   else if(cal) cb=`<p class="hint" style="margin-top:10px">⚖️ Tartıyla sağlama ${[cal.need.days?`${cal.need.days} gün`:'',cal.need.n?`${cal.need.n} tartı`:'',cal.need.kg?`kumbaradan ${fmtD(cal.need.kg)} kg daha`:''].filter(Boolean).join(', ')} sonra devreye girecek. O zamana kadar tahmin yalnızca kumbaraya dayanıyor.</p>`;
   $('#forecast').innerHTML=`<h2>Rota tahmini</h2>${cb}${cal&&cal.ready?'<div class="muted small" style="margin-top:12px">📒 Yalnızca kumbaraya göre:</div>':''}${fc}<p class="muted small" style="margin-top:10px">Her kapanan günle yeniden hesaplanır. Kapatılmayan gün kumbaraya 0 yazar, yani deftersiz gün tahmini geriye iter. 🧳 Tatil günleri tahmine katılmaz; takvim o kadar ileri kayar${st.vacTotal?` (şu an +${st.vacTotal} gün)`:''}.</p>`;
   $('#scaleCard').innerHTML=scaleCardHTML(st);
-  $('#chartCard').innerHTML=`<h2>Yıllık rota</h2>${chartSVG(st)}<h3 style="font-size:13px;color:var(--muted)">Günlük açık</h3>${barsSVG(st)}`;
+  $('#chartCard').innerHTML=`<h2>Yıllık rota</h2>${chartSVG(st)}`;
   $('#vitrin').innerHTML=`<div class="row"><h2>Vitrin</h2><button class="btn sm ghost" id="vitMore" type="button">🔄 Başka göster</button></div>${vitrin(st).map(([e,c,t])=>`<div class="vit"><span class="e">${e}</span><span><span class="vtag">${c}</span>${t}</span></div>`).join('')}`;
   const bl=badges(st), next=bl.filter(b=>!b.done).sort((a,b)=>b.val/b.target-a.val/a.target).slice(0,3);
   $('#nextBadges').innerHTML=`<div class="row"><h2>Rozetler</h2><span class="muted small">${bl.filter(b=>b.done).length} / ${bl.length}</span></div><div class="badges">${next.map(badgeHTML).join('')}</div><p class="muted small" style="margin-top:8px">En yakın üç rozet.</p>`;
@@ -1315,15 +1363,15 @@ function renderScale(st){
       <p class="hint" style="margin-top:8px">Gerçekte yağla birlikte biraz yağsız kütle de gider; kuvvet çalışması ve yeterli protein bu payı küçültür. Bu yüzden tablo bir pusula, varış noktası değil.</p></div>`; }
 
   // trendler
-  h+=`<div class="card"><h2>📈 Bütün ölçümlerin trendi</h2><p class="hint" style="margin:0">Gri noktalar ham ölçüm, altın çizgi trend (Hacker’s Diet usulü, günlük %10 ağırlık).</p>
-    ${WF.map(f=>{ const pts=W.recs.filter(r=>r[f.k]!=null).map(r=>({d:r.date,v:r[f.k],t:r.t[f.k]})); if(!pts.length) return '';
+  h+=`<div class="card wide"><h2>📈 Bütün ölçümlerin trendi</h2><p class="hint" style="margin:0">Gri noktalar ham ölçüm, altın çizgi trend (Hacker’s Diet usulü, günlük %10 ağırlık).</p>
+    <div class="mtrgrid">${WF.map(f=>{ const pts=W.recs.filter(r=>r[f.k]!=null).map(r=>({d:r.date,v:r[f.k],t:r.t[f.k]})); if(!pts.length) return '';
       const f0=pts[0], d=t[f.k]-f0.v, nx=f.k==='kg'?nextKgMilestone(W):null;
       return `<div class="mtr"><div class="mh"><span>${f.e} ${f.n}</span><span><b>${f.u==='%'?'%':''}${fmtW(f.k,t[f.k])}${f.u&&f.u!=='%'?' '+f.u:''}</b>${pts.length>1?` <span class="small ${deltaCls(f.k,d)}">${sgnD(d,f.d)}</span>`:''} <span class="muted small">· ${pts.length} ölçüm</span></span></div>
-        ${pts.length>1?miniChart(pts,{dec:f.d,minPad:f.k==='bmrS'?10:f.d===0?0.6:f.d===2?0.03:0.3,end:st.today,lines:nx?[{v:nx[0],label:nx[2]}]:[]}):`<p class="hint" style="margin:4px 0 0">İlk ölçüm: ${fmtW(f.k,f0.v)}${f.u?' '+f.u:''}. Çizgi ikinci ölçümle başlar.</p>`}</div>`; }).join('')}</div>`;
+        ${pts.length>1?miniChart(pts,{dec:f.d,minPad:f.k==='bmrS'?10:f.d===0?0.6:f.d===2?0.03:0.3,end:st.today,lines:nx?[{v:nx[0],label:nx[2]}]:[]}):`<p class="hint" style="margin:4px 0 0">İlk ölçüm: ${fmtW(f.k,f0.v)}${f.u?' '+f.u:''}. Çizgi ikinci ölçümle başlar.</p>`}</div>`; }).join('')}</div></div>`;
 
   // ölçüm geçmişi
   const rows=[...W.recs].reverse();
-  h+=`<div class="card"><h2>🗂️ Ölçümler</h2><div class="tblwrap"><table class="stbl dense"><tr><th>Tarih</th><th>kg</th><th>Yağ %</th><th>Yağ kg</th><th>Yağsız</th><th>Vis.</th><th>Kaslı</th><th>Su %</th><th></th></tr>
+  h+=`<div class="card wide"><h2>🗂️ Ölçümler</h2><div class="tblwrap"><table class="stbl dense"><tr><th>Tarih</th><th>kg</th><th>Yağ %</th><th>Yağ kg</th><th>Yağsız</th><th>Vis.</th><th>Kaslı</th><th>Su %</th><th></th></tr>
     ${rows.map(r=>`<tr><td>${trDate(r.date,{day:'numeric',month:'short'})}${r.src==='kestirme'?' 📲':''}</td><td><b>${fmtD(r.kg)}</b></td><td>${fmtW('fat',r.fat)}</td><td>${fmtW('fatKg',r.fatKg)}</td><td>${fmtW('lean',r.lean)}</td><td>${fmtW('visceral',r.visceral)}</td><td>${fmtW('muscle',r.muscle)}</td><td>${fmtW('water',r.water)}</td>
       <td><button class="btn sm ghost" data-wedit="${r.date}" title="Düzenle">✏️</button><button class="x" data-del="${r.id}" aria-label="Sil">×</button></td></tr>`).join('')}</table></div>
     <p class="hint" style="margin-top:8px">📲 Kestirme ile gelen. Ayrıntılı değerleri (su, kas, viseral…) ✏️ ile ekleyebilirsin.</p></div>`;
