@@ -1008,7 +1008,13 @@ const FACTS_BASE=[
  '1 MET, dinlenik oturmanın enerji maliyetidir ve kabaca kilogram başına saatte 1 kcal’e denk gelir. Tempolu yürüyüş ~4, hafif koşu ~8 MET’tir.'
 ];
 const FACTS=[...FACTS_BASE,...FACTS_EXTRA];
-let factShift=0;
+/* Biliyor muydun: her açılışta rastgele, tekrar etmeden. Hepsi görülünce deste yeniden karılır. Görülenler cihazda tutulur. */
+const FSEEN='kk-facts-seen';
+function pickFact(){ let seen=[]; try{ seen=JSON.parse(localStorage.getItem(FSEEN)||'[]').filter(i=>i>=0&&i<FACTS.length); }catch(e){}
+  if(seen.length>=FACTS.length) seen=[];
+  const set=new Set(seen), pool=[]; for(let i=0;i<FACTS.length;i++) if(!set.has(i)) pool.push(i);
+  const i=pool[Math.floor(Math.random()*pool.length)]; seen.push(i); try{ localStorage.setItem(FSEEN,JSON.stringify(seen)); }catch(e){} factSeenN=seen.length; return i; }
+let factSeenN=0, factIdx=pickFact();
 
 /* ---------- ana sayfa ---------- */
 function eqHTML(p){ const s=state.settings;
@@ -1132,8 +1138,8 @@ function renderHome(st){
   $('#vitrin').innerHTML=vitrinHTML(st,7);
   const bl=badges(st), next=bl.filter(b=>!b.done).sort((a,b)=>b.val/b.target-a.val/a.target).slice(0,3);
   $('#nextBadges').innerHTML=`<div class="row"><h2>Rozetler</h2><span class="muted small">${bl.filter(b=>b.done).length} / ${bl.length}</span></div><div class="badges">${next.map(badgeHTML).join('')}</div><p class="muted small" style="margin-top:8px">En yakın üç rozet.</p>`;
-  const fi=((dayDiff(st.start,st.today)+factShift)%FACTS.length+FACTS.length)%FACTS.length;   // her güne bir bilgi
-  $('#fact').innerHTML=`<div class="row"><h2>Biliyor muydun?</h2><button class="btn sm ghost" id="factMore" type="button">💡 Bir tane daha</button></div><div class="fact">${FACTS[fi]}</div><div class="muted small" style="margin-top:8px">${fi+1} / ${FACTS.length} · her gün yeni bir bilgi</div>`;
+  const fi=factIdx;
+  $('#fact').innerHTML=`<div class="row"><h2>Biliyor muydun?</h2><button class="btn sm ghost" id="factMore" type="button">💡 Bir tane daha</button></div><div class="fact">${FACTS[fi]}</div><div class="muted small" style="margin-top:8px">#${fi+1} · rastgele, tekrarsız · ${factSeenN} / ${FACTS.length} bilgi görüldü</div>`;
 }
 /* Madalyalar — anadilimgibi’deki 7 seviyeli tasarım (Taş · Bronz · Gümüş · Altın · Platin · Elmas · Efsane) */
 const Madalya=(()=>{
@@ -1449,7 +1455,7 @@ let statPage='ozet';
 function setStatPage(p){ statPage=p; $$('#statPage button').forEach(b=>b.classList.toggle('active',b.dataset.sp===p)); $$('#v-stats .sp').forEach(x=>x.style.display=x.id==='sp-'+p?'block':'none'); layoutCols(); }
 $('#statPage').addEventListener('click',e=>{ const b=e.target.closest('[data-sp]'); if(b){ setStatPage(b.dataset.sp); window.scrollTo({top:0}); } });
 $('#daysWrap').addEventListener('click',e=>{ if(e.target.closest('#csvBtn')) return statsCSV(); if(e.target.closest('#showAllDays')){ daysShowAll=true; renderDays(lastSt);} });
-document.addEventListener('click',e=>{ if(e.target.closest('#vitMore')){ vitShift++; if(lastSt){ renderHome(lastSt); fitHome(); } } if(e.target.closest('#factMore')){ factShift++; if(lastSt){ renderHome(lastSt); fitHome(); } } });
+document.addEventListener('click',e=>{ if(e.target.closest('#vitMore')){ vitShift++; if(lastSt){ renderHome(lastSt); fitHome(); } } if(e.target.closest('#factMore')){ factIdx=pickFact(); if(lastSt){ renderHome(lastSt); fitHome(); } } });
 $('#statSeg').addEventListener('click',e=>{const b=e.target.closest('[data-r]'); if(!b) return; statRange=b.dataset.r; statShowAll=false; $$('#statSeg button').forEach(x=>x.classList.toggle('active',x===b)); if(lastSt){ renderStats(lastSt); layoutCols(); }});
 
 let lastSt=null;
