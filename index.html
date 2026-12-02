@@ -143,8 +143,23 @@ select{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 .badge.on.sv7{border:1.5px solid #d9a514;background:radial-gradient(circle at 50% 0,rgba(168,85,247,.22),var(--card2) 70%);box-shadow:0 0 0 1px rgba(217,165,20,.4),0 8px 26px rgba(168,85,247,.25)}
 .tiercount{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .mini{height:4px;background:var(--track);border-radius:9px;margin-top:6px;overflow:hidden}.mini i{display:block;height:100%;background:var(--gold)}
-.meal{margin-top:12px}
-.meal-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;margin-bottom:2px}
+.meal{margin-top:10px;border-radius:14px;padding:8px 10px 4px 12px;background:var(--mbg,transparent);border:1px solid var(--mbd,var(--line));border-left:4px solid var(--mc,var(--line))}
+.meal .line{border-top-color:var(--mbd,var(--line))}
+.meal-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;margin-bottom:4px;min-height:34px}
+.meal-h>span:first-child{color:var(--mc,var(--text));letter-spacing:.01em}
+/* Öğün renkleri: günün saatine göre gökyüzü — gün doğumu, öğle göğü, alacakaranlık, nane */
+.m-kahvalti{--mc:#ffb86b;--mbg:rgba(255,170,90,.09);--mbd:rgba(255,170,90,.24)}
+.m-ogle{--mc:#6cc8ff;--mbg:rgba(90,190,255,.09);--mbd:rgba(90,190,255,.24)}
+.m-aksam{--mc:#b29dff;--mbg:rgba(130,100,255,.12);--mbd:rgba(150,125,255,.28)}
+.m-ara{--mc:#5fdcb0;--mbg:rgba(70,210,160,.08);--mbd:rgba(70,210,160,.22)}
+:root[data-theme=light] .m-kahvalti{--mc:#a65200;--mbg:rgba(255,160,60,.10);--mbd:rgba(200,110,20,.30)}
+:root[data-theme=light] .m-ogle{--mc:#0b62a8;--mbg:rgba(60,160,240,.10);--mbd:rgba(20,110,190,.28)}
+:root[data-theme=light] .m-aksam{--mc:#4b2fbf;--mbg:rgba(110,80,230,.10);--mbd:rgba(90,60,200,.28)}
+:root[data-theme=light] .m-ara{--mc:#07704f;--mbg:rgba(40,180,130,.10);--mbd:rgba(10,130,90,.28)}
+@media (prefers-color-scheme:light){:root[data-theme=auto] .m-kahvalti{--mc:#a65200;--mbg:rgba(255,160,60,.10);--mbd:rgba(200,110,20,.30)}
+:root[data-theme=auto] .m-ogle{--mc:#0b62a8;--mbg:rgba(60,160,240,.10);--mbd:rgba(20,110,190,.28)}
+:root[data-theme=auto] .m-aksam{--mc:#4b2fbf;--mbg:rgba(110,80,230,.10);--mbd:rgba(90,60,200,.28)}
+:root[data-theme=auto] .m-ara{--mc:#07704f;--mbg:rgba(40,180,130,.10);--mbd:rgba(10,130,90,.28)}}
 .meal-h small{color:var(--muted);font-weight:600}
 .hist-day{margin:16px 0 6px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
@@ -996,7 +1011,7 @@ function mealsHTML(date){
   return Object.entries(MEALS).map(([k,label])=>{
     const items=list.filter(e=>(e.meal||'ara')===k&&e.type==='eat'); const sum=items.reduce((a,e)=>a+e.kcal,0);
     const yHas=state.entries.some(e=>e.date===y&&e.type==='eat'&&e.meal===k);
-    return `<div class="meal"><div class="meal-h"><span>${label} <small>${items.length?fmt(sum)+' kcal':''}</small></span>
+    return `<div class="meal m-${k}"><div class="meal-h"><span>${label} <small>${items.length?fmt(sum)+' kcal':''}</small></span>
       <span>${items.length>1?`<button class="btn sm ghost" data-tpl="${date}|${k}" title="Şablon olarak kaydet">⭐</button> `:''}${!items.length&&yHas?`<button class="btn sm ghost" data-copy="${y}|${date}|${k}">⧉ dünden kopyala</button>`:''}<button class="btn sm" data-addmeal="${date}|${k}">+</button></span></div>
       ${items.map(e=>`<div class="line eline"><span class="en">${esc(e.food)}${e.pct<100?` <span class="muted small">· %${e.pct}’i</span>`:''}</span>${qtyCtl(e)}<span class="ek"><b>${fmt(e.kcal)}</b><span class="muted small">&nbsp;kcal</span><button class="x" data-del="${e.id}" aria-label="Sil">×</button></span></div>`).join('')}</div>`;
   }).join('') + list.filter(e=>e.type!=='eat').map(e=>`<div class="line eline"><span class="en">🎉 Ekstra: ${esc(e.note||'—')}</span><span class="qctl"><input class="qin" type="number" inputmode="numeric" min="0" step="any" value="${Math.round(intakeOf(e))}" data-xid="${e.id}" aria-label="Kalori"><span class="qu">kcal</span></span><span class="ek"><button class="x" data-del="${e.id}" aria-label="Sil">×</button></span></div>`).join('');
