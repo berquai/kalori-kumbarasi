@@ -189,6 +189,16 @@ code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px;wo
 .vlist .line{font-size:13.5px}
 .blue{color:var(--blue)}
 .badge .prog{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wmore{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card2)}
+.wmore summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--muted);padding:2px 0}
+.wbig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.wbig b{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.mtr{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.mtr:first-of-type{border-top:0;margin-top:6px}
+.mtr .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}.mtr .mh b{font-variant-numeric:tabular-nums}
+.calbox{background:var(--card2);border-radius:12px;padding:12px;margin-top:10px}
+.calbox .big2{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--muted)}
+.stbl.dense{font-size:11.5px}.stbl.dense th{font-size:10px;padding:6px 2px}.stbl.dense td{padding:5px 2px}
+.stbl.dense td:first-child{line-height:1.15}.stbl.dense .muted{font-size:10.5px}
 </style>
 </head>
 <body>
@@ -212,6 +222,7 @@ code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px;wo
     </div>
     <div class="card" id="today"></div>
     <div class="card" id="forecast"></div>
+    <div class="card" id="scaleCard"></div>
     <div class="card" id="chartCard"></div>
     <div class="card" id="vitrin"></div>
     <div class="card" id="nextBadges"></div>
@@ -226,6 +237,7 @@ code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px;wo
         <button data-f="activity">🏃 Aktivite</button>
         <button data-f="extra">🎉 Ekstra</button>
         <button data-f="health">⌚ Saat</button>
+        <button data-f="weigh">⚖️ Tartı</button>
         <button data-f="vacation">🧳 Tatil</button>
       </div>
 
@@ -304,6 +316,36 @@ code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px;wo
         <button class="btn primary full">Kaydet</button>
       </form>
 
+      <!-- Tartı -->
+      <form id="f-weigh" class="frm" style="display:none">
+        <div class="note" style="margin-top:12px">⚖️ Hep aynı düzen: sabah tuvaletten sonra, kahvaltıdan önce, yalnızca çamaşırla ve <b>kuru ayakla</b> (ıslak ayak tartıyı yanıltır). <b>Kilo ve yağ oranı</b> akşam Kestirme ile Apple Sağlık'tan kendiliğinden gelir; diğer değerleri Zepp Life'tan buraya yazarsın. Aynı güne tekrar girersen <b>üzerine yazar</b>.</div>
+        <label>Tarih</label><input type="date" name="date" required>
+        <div class="g2">
+          <div><label>Kilo (kg)</label><input name="kg" type="number" step="any" inputmode="decimal" min="0" required placeholder="örn. 101,2"></div>
+          <div><label>Yağ oranı (%)</label><input name="fat" type="number" step="any" inputmode="decimal" min="0" placeholder="örn. 33"></div>
+        </div>
+        <details class="wmore" id="wMore"><summary>Zepp Life'taki diğer değerler <span class="opt">(isteğe bağlı · haftada bir yeter)</span></summary>
+          <div class="g2">
+            <div><label>💧 Su (%)</label><input name="water" type="number" step="any" inputmode="decimal" min="0" placeholder="örn. 47,8"></div>
+            <div><label>🥚 Protein (%)</label><input name="protein" type="number" step="any" inputmode="decimal" min="0" placeholder="örn. 15,7"></div>
+          </div>
+          <div class="g2">
+            <div><label>💪 Kaslı (kg)</label><input name="muscle" type="number" step="any" inputmode="decimal" min="0" placeholder="örn. 64,28"></div>
+            <div><label>🦴 Kemik kütlesi (kg)</label><input name="bone" type="number" step="any" inputmode="decimal" min="0" placeholder="örn. 3,45"></div>
+          </div>
+          <div class="g2">
+            <div><label>🌀 Viseral yağ</label><input name="visceral" type="number" step="any" inputmode="decimal" min="0" placeholder="örn. 14"></div>
+            <div><label>🔋 Bazal metabolizma (kcal)</label><input name="bmrS" type="number" step="any" inputmode="numeric" min="0" placeholder="örn. 1888"></div>
+          </div>
+          <div class="g2">
+            <div><label>💯 Vücut puanı</label><input name="score" type="number" step="any" inputmode="numeric" min="0" placeholder="örn. 46"></div>
+            <div><label>🎂 Vücut yaşı</label><input name="bodyAge" type="number" step="any" inputmode="numeric" min="0" placeholder="örn. 53"></div>
+          </div>
+        </details>
+        <div class="preview"><span class="muted small">Hesaplanan</span><b id="wPrev">—</b><span class="muted small" id="wPrevSub"></span></div>
+        <button class="btn primary full">⚖️ Ölçümü kaydet</button>
+      </form>
+
       <!-- Tatil modu -->
       <form id="f-vacation" class="frm" style="display:none">
         <div class="note" style="margin-top:12px">🧳 <b>Tatil modu</b>, elinde olmayan günler içindir: iş seyahati, tatil, hastalık. Bu günler:<br>
@@ -327,8 +369,13 @@ code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px;wo
 
   <!-- ROZETLER -->
   <section class="view" id="v-stats">
-    <div class="card" style="padding:8px"><div class="seg" id="statSeg"><button data-r="7">Son 7 gün</button><button data-r="30" class="active">Son 30 gün</button><button data-r="all">Tümü</button></div></div>
-    <div id="statsWrap"></div>
+    <div class="card" style="padding:8px"><div class="seg" id="statPage"><button data-sp="ozet" class="active">📊 Özet</button><button data-sp="gun">📅 Gün gün</button><button data-sp="tarti">⚖️ Tartı</button></div></div>
+    <div id="sp-ozet" class="sp">
+      <div class="card" style="padding:8px"><div class="seg" id="statSeg"><button data-r="7">Son 7 gün</button><button data-r="30" class="active">Son 30 gün</button><button data-r="all">Tümü</button></div></div>
+      <div id="statsWrap"></div>
+    </div>
+    <div id="sp-gun" class="sp" style="display:none"><div id="daysWrap"></div></div>
+    <div id="sp-tarti" class="sp" style="display:none"><div id="scaleWrap"></div></div>
   </section>
   <section class="view" id="v-badges"><div id="badgeWrap"></div></section>
 
@@ -392,7 +439,7 @@ code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px;wo
         <p class="muted small">• <b>Günlük harcama</b> = bazal metabolizma (Mifflin-St Jeor) × yaşam katsayısı + (saatin aktif enerjisi − taban) + saatsiz aktiviteler.<br>
         • <b>Yaşam katsayısı 1,2</b> = masa başı yaşam. Programdan önceki hareketin bunun içinde sayılır; bu yüzden saat verisinden taban düşülür.<br>
         • <b>Yemek temkini 1,10</b> = yazdığın her şeye %10 eklenir: göz kararı yağ, tadımlık lokmalar, unutulan çay şekeri.<br>
-        • Kilo, açık biriktikçe uygulamanın içinde kendiliğinden azaltılır; tartı gerekmez.</p>
+        • <b>Kilo:</b> tartı verisi olan günlerde tartının trend kilosu kullanılır. İlk tartıdan önceki günlerde kilo, biriken açıkla kendiliğinden azaltılır.</p>
         <button class="btn primary full">Ayarları kaydet</button>
       </form>
     </div>
@@ -546,14 +593,14 @@ function computeStats(){
   const vacSet=vacDays(s), vacTotal=[...vacSet].filter(d=>d>=start).length;
   const series=[]; let cum=0, ai=0;
   let footKm=0,steps=0,bikeKm=0,strengthN=0,extraN=0,maxDayK=-Infinity,maxDayKm=0,maxDaySteps=0,posDays=0,winterDays=0,closedN=0,comeback=false,underBmrDays=0,backFromVac=false,vacUsed=0,bestKmDay=null,bestStepDay=null;
-  const unclosed=[], base0=s.goal/365;
+  const unclosed=[], base0=s.goal/365, WG=weighData();
   /* Günün hedefi: 'remain' = kalan kcal ÷ kalan gün; 'w7' = gerideysen eksik 7 günde telafi, öndeysen fazlalık kalan güne yayılır (ihtiyatlı); 'fixed' = sabit plan */
   const targetFor=(i,cumBefore)=>{ if(s.targetMode==='fixed') return s.dailyTarget; const DL=Math.max(1,365-i), behind=base0*Math.min(i,365)-cumBefore;
     if(s.targetMode==='w7'&&behind>0) return base0+behind/Math.min(7,DL);
     return Math.max(0,s.goal-cumBefore)/DL; };
   let hitDays=0;
   for(let i=0;i<nDays;i++){
-    const d=addDays(start,i), list=by.get(d)||[], w=Math.max(50,s.startWeight-Math.max(0,cum)/KCAL_PER_KG_FAT);
+    const d=addDays(start,i), list=by.get(d)||[], tw=WG&&d>=WG.first.date?WG.trendAt(d)?.kg:null, w=tw||Math.max(50,s.startWeight-Math.max(0,cum)/KCAL_PER_KG_FAT);
     let active=null,dsteps=0,dkm=0,actK=0,intake=0,hasFood=false;
     for(const e of list){
       if(e.type==='health'){ active=+e.active||0; const km=(+e.km>0)?+e.km:(+e.steps||0)*s.stride/1000; dkm+=km; dsteps+=(+e.steps>0)?+e.steps:Math.round(km*1000/s.stride); }
@@ -596,13 +643,75 @@ function computeStats(){
   const last30=series.slice(-30);
   const cumAfterToday=T.closed?T.cum:T.cum+(T.vac?0:T.deficit), tomorrowTarget=targetFor(T.ai+(T.vac?0:1),cumAfterToday);
   const yearStart=addDays(today,-364), vacYear=[...vacSet].filter(d=>d>=yearStart&&d<=addDays(today,365)).length;
+  /* Kumbara ↔ tartı sağlaması: kumbaranın öngördüğü kilo serisi, tartı trendiyle aynı ortalamadan geçirilir (aynı gecikme, adil karşılaştırma) */
+  let cal=null;
+  if(WG){ const F=WG.first.date, kg0=WG.first.kg, cumAt=j=>j<0?0:series[Math.min(j,series.length-1)]?.cum||0, cumBefore=cumAt(dayDiff(start,F)-1);
+    let pe=null,lastD=null;
+    for(const r of WG.recs){ const pw=kg0-(cumAt(dayDiff(start,r.date)-1)-cumBefore)/KCAL_PER_KG_FAT;   // sabah tartısı dünkü kapanışa kadar olanı görür
+      pe=pe==null?pw:pe+(1-Math.pow(1-EMA_A,Math.max(1,dayDiff(lastD,r.date))))*(pw-pe); lastD=r.date; r.pw=pw; r.pt=pe; }
+    const L=WG.last, obs=kg0-L.t.kg, pred=kg0-L.pt, days=dayDiff(F,today), n=WG.recs.length;
+    const ratio=pred>0.05?obs/pred:null, ready=days>=21&&n>=8&&pred>=1&&ratio!=null;
+    cal={F,kg0,obs,pred,ratio,days,n,ready,cumBefore,need:{days:Math.max(0,21-days),n:Math.max(0,8-n),kg:Math.max(0,1-pred)}};
+    if(ready){ const r=Math.max(0.25,Math.min(1.5,ratio)), effTotal=cumBefore+r*(total-cumBefore), effPace=pace!=null?pace*r:null, rem=Math.max(0,s.goal-effTotal);
+      const eD=effPace>0?Math.ceil(rem/effPace):null; Object.assign(cal,{r,effTotal,effPace,etaDays:eD,eta:eD!=null?addDays(today,eD+futureVac):null});
+      cal.ahead=cal.eta?dayDiff(cal.eta,plannedEnd):null; } }
   const own=(s.foods||[]);
-  return {s,today,start,nDays,activeDays:T.ai+(T.vac?0:1),vacSet,vacUsed,vacTotal,vacYear,series,T,total,remaining,todayClosed,pace,avg,eta,etaDays,ahead,plannedEnd,daysLeft,required,planDiff,
+  return {W:WG,cal,s,today,start,nDays,activeDays:T.ai+(T.vac?0:1),vacSet,vacUsed,vacTotal,vacYear,series,T,total,remaining,todayClosed,pace,avg,eta,etaDays,ahead,plannedEnd,daysLeft,required,planDiff,
     tomorrowTarget,hitDays,stPos,stTgt,stLog,footKm,steps,bikeKm,strengthN,extraN,maxDayK:isFinite(maxDayK)?maxDayK:0,maxDayKm,maxDaySteps,bestKmDay,bestStepDay,posDays,winterDays,closedN,comeback,backFromVac,underBmrDays,unclosed,
     km30:last30.reduce((x,p)=>x+p.footKm,0),steps30:last30.reduce((x,p)=>x+p.steps,0),
     fatG:Math.max(0,total)/7.7, heightM:Math.max(0,total)*4184*0.25/(Math.max(50,s.startWeight-Math.max(0,total)/KCAL_PER_KG_FAT)*9.81),
     ownFoods:own.length, srcFoods:own.filter(f=>f.src&&f.src.trim()).length};
 }
+
+/* ---------- tartı (Zepp Life · Mi Body Composition Scale 2) ----------
+   Ölçüm: entries içinde type:'weigh', id 'weigh-YYYY-MM-DD' (günde bir kayıt).
+   Trend: The Hacker's Diet usulü üstel ortalama (günlük %10). Tartısız günlerde trend olduğu gibi kalır;
+   iki tartı arasında Δ gün varsa ağırlık 1−0,9^Δ olur. Böylece seyrek tartı da tutarlı bir trend verir. */
+const WF=[
+ {k:'kg',n:'Kilo',e:'⚖️',u:'kg',d:1,good:-1},
+ {k:'bmi',n:'VKE',e:'📏',u:'',d:1,good:-1,calc:1},
+ {k:'fat',n:'Yağ oranı',e:'🔥',u:'%',d:1,good:-1},
+ {k:'fatKg',n:'Yağ kütlesi',e:'🧈',u:'kg',d:1,good:-1,calc:1},
+ {k:'lean',n:'Yağsız kütle',e:'🏋️',u:'kg',d:1,good:1,calc:1},
+ {k:'muscle',n:'Kaslı',e:'💪',u:'kg',d:1,good:1},
+ {k:'water',n:'Su',e:'💧',u:'%',d:1,good:1},
+ {k:'protein',n:'Protein',e:'🥚',u:'%',d:1,good:1},
+ {k:'visceral',n:'Viseral yağ',e:'🌀',u:'',d:1,good:-1},
+ {k:'bone',n:'Kemik kütlesi',e:'🦴',u:'kg',d:2,good:0},
+ {k:'bmrS',n:'Bazal (tartı)',e:'🔋',u:'kcal',d:0,good:0},
+ {k:'score',n:'Vücut puanı',e:'💯',u:'',d:0,good:1},
+ {k:'bodyAge',n:'Vücut yaşı',e:'🎂',u:'',d:0,good:-1}];
+const WEXTRA=['water','protein','muscle','bone','visceral','bmrS','score','bodyAge'];
+const WMAP=Object.fromEntries(WF.map(f=>[f.k,f]));
+const EMA_A=0.1;
+const fmtD=(v,d=1)=>(Math.round(v*10**d)/10**d).toLocaleString('tr-TR',{minimumFractionDigits:0,maximumFractionDigits:d});
+const fmtW=(k,v)=>v==null||!isFinite(v)?'—':fmtD(v,WMAP[k]?.d??1);
+const sgnD=(n,d=1)=>(n>=0?'+':'−')+fmtD(Math.abs(n),d);
+/* Kestirme ondalık virgülü sevmediği için kilo gram (×1000), yağ oranı ×1000 gönderilebilir. Hepsi burada çözülür. */
+const normKg=v=>{ if(!(v>0)) return NaN; if(v>=1000) v/=1000; else if(v>=300) v/=10; return v>=30&&v<=300?Math.round(v*100)/100:NaN; };
+const normFat=v=>{ if(!(v>0)) return NaN; if(v<=1) v*=100; else if(v>1000) v/=1000; else if(v>100) v/=10; return v>=3&&v<=70?Math.round(v*10)/10:NaN; };
+/* Bugünkü ilk ölçüm (2 Aralık 2026, Zepp Life ekranlarından). Bir kez eklenir; silinirse geri gelmez. */
+const SEED_WEIGH={id:'weigh-2026-12-02',date:'2026-12-02',type:'weigh',kg:101.2,fat:33,water:47.8,protein:15.7,muscle:64.28,bone:3.45,visceral:14,bmrS:1888,score:46,bodyAge:53,time:'05:56',src:'Zepp Life',createdAt:Date.UTC(2026,11,2,2,56)};
+function seedWeigh(){ if(state.settings.weighSeeded) return; const cur=state.entries.find(e=>e.id===SEED_WEIGH.id); backend.put({...SEED_WEIGH,...(cur||{})}); backend.saveSettings({...state.settings,weighSeeded:true}); }
+function weighData(){
+  const s=state.settings, h=(+s.height||180)/100;
+  const recs=state.entries.filter(e=>e.type==='weigh'&&+e.kg>0).sort((a,b)=>a.date<b.date?-1:1).map(e=>{ const r={...e,kg:+e.kg}; r.bmi=r.kg/(h*h);
+    if(+e.fat>0){ r.fat=+e.fat; r.fatKg=r.kg*r.fat/100; r.lean=r.kg-r.fatKg; } for(const k of WEXTRA) if(e[k]!=null&&e[k]!==''&&isFinite(+e[k])&&+e[k]>0) r[k]=+e[k]; else delete r[k]; return r; });
+  if(!recs.length) return null;
+  const ema={}, last={};
+  for(const r of recs){ for(const f of WF){ const v=r[f.k]; if(v==null||!isFinite(v)) continue;
+      if(ema[f.k]==null) ema[f.k]=v; else ema[f.k]+=(1-Math.pow(1-EMA_A,Math.max(1,dayDiff(last[f.k],r.date))))*(v-ema[f.k]);
+      last[f.k]=r.date; }
+    r.t={...ema}; }
+  const trendAt=d=>{ let o=null; for(const r of recs){ if(r.date<=d) o=r.t; else break; } return o; };
+  const firstOf=k=>{ const r=recs.find(x=>x[k]!=null); return r?{d:r.date,v:r[k]}:null; };
+  const days7=recs.filter(r=>dayDiff(r.date,todayStr())<7).length;
+  return {recs,first:recs[0],last:recs[recs.length-1],trendAt,firstOf,h,days7};
+}
+/* Kilo eşikleri: boyuna göre VKE sınırları da işin içinde */
+function kgMilestones(h){ const h2=h*h; return [[100,'🎯','Üç haneden iki haneye','100 kg’ın altı'],[30*h2,'🚪','Obez sınıfından çıkış',`VKE 30’un altı (${fmtD(30*h2)} kg)`],
+  [95,'🪶','95’in altı','95 kg’ın altı'],[90,'🌿','90’ın altı','90 kg’ın altı'],[85,'🌲','85’in altı','85 kg’ın altı'],[25*h2,'🌟','Normal kilo',`VKE 25’in altı (${fmtD(25*h2)} kg)`],
+  [80,'🏔️','80’in altı','Hedef bölgesine giriş'],[75,'👑','75’in altı','İdeal aralığın alt ucu']].sort((a,b)=>b[0]-a[0]); }
 
 /* ---------- karşılaştırmalar ---------- */
 const FAT_OBJ=[['🥚','yumurta',60],['🧼','banyo sabunu',125],['🍎','elma',180],['📱','akıllı telefon',200],['🧈','paket tereyağı (250 g)',250],['⚽','futbol topu',430],
@@ -664,6 +773,8 @@ function vitrin(st){
     ()=>st.stPos.cur>=2?['🔗','SERİ',`<b>${st.stPos.cur}</b> gündür kumbara hep büyüyor. Zinciri kırma.`]:null,
     ()=>st.hitDays?['🎯','HEDEF',`Şimdiye kadar <b>${st.hitDays}</b> kez günün hedefini tuttun. Kapanan günlerin %${fmt(100*st.hitDays/Math.max(1,st.closedN))}’i.`]:null,
     ()=>st.vacUsed?['🧳','MOLA',`<b>${st.vacUsed}</b> gün tatil modundaydın; takvim o kadar ileri kaydı. Dinlenmek de programın parçası.`]:null,
+    ()=>st.W&&st.W.recs.length>=2?['⚖️','TARTI',`Trend kilon <b>${fmtD(st.W.last.t.kg)} kg</b>: ilk tartıdan beri <b>${sgnD(st.W.last.t.kg-st.W.first.kg)} kg</b>. Tek sabah değil, ortalamanın yönü önemli.`]:null,
+    ()=>st.cal&&st.cal.pred>=0.3?['🔬','SAĞLAMA',`İlk tartıdan beri kumbara <b>${fmtD(st.cal.pred)} kg</b> öngördü, tartının trendi <b>${fmtD(st.cal.obs)} kg</b> gösteriyor. Uyum <b>%${fmt(100*st.cal.ratio)}</b>${st.cal.ready?'':' (henüz erken)'}.`]:null,
     ()=>st.pace>0?['📈','TEMPO',`Bu tempoyla haftada ~<b>${fmt(st.pace*7/7.7)} g</b>, ayda ~<b>${fmt1(st.pace*30/7700)} kg</b> yağ eriyor.`]:null,
   ].map(f=>f()).filter(Boolean);
   const k=Math.min(7,pool.length), start=((day*5+vitShift*k)%pool.length+pool.length)%pool.length;
@@ -704,6 +815,21 @@ function badges(st){
   S(2); add('Özel','📒','Dürüst muhasebeci','İlk “Ekstra”yı saklamadan yazdın',st.extraN,1);
   S(3); add('Özel','🔄','Toparlanma','Eksi günün ertesi hedef günü',st.comeback?1:0,1);
   S(3); add('Özel','🧳','Kaldığım yerden','Tatil dönüşü ilk gün kumbara büyüdü',st.backFromVac?1:0,1);
+  /* Tartı rozetleri: tek bir şanslı sabaha değil, trende bakar */
+  const Wd=st.W;
+  if(Wd){ const t=Wd.last.t, k0=Wd.first.kg;
+    const KM=kgMilestones(Wd.h).filter(x=>x[0]<k0-0.05); if(KM.length){ S(7); KM.forEach(([x,e,n,d])=>add('Tartı: kilo',e,n,`${d} · trend`,k0-t.kg,k0-x,'kg')); }
+    const f0=Wd.firstOf('fat');
+    if(f0&&t.fat!=null){ const FL=[[30,'🔥','%30’un altı'],[28,'🔥','%28’in altı'],[25,'⚡','%25’in altı'],[23,'✨','%23’ün altı: tartının “normal”i'],[20,'💎','%20’nin altı'],[18,'🏅','%18’in altı'],[15,'👑','%15’in altı']].filter(x=>x[0]<f0.v-0.05);
+      if(FL.length){ S(7); FL.forEach(([x,e,n])=>add('Tartı: yağ',e,`Yağ ${n.split(':')[0]}`,`Yağ oranı trendi ${n}`,f0.v-t.fat,f0.v-x,'puan')); } }
+    const fk=Wd.firstOf('fatKg');
+    if(fk&&t.fatKg!=null){ S(7); [[1,'🧈','İlk kilo yağ'],[3,'🧱','3 kg yağ'],[5,'🪣','5 kg yağ'],[10,'🛞','10 kg yağ'],[15,'🧳','15 kg yağ'],[20,'🌾','20 kg yağ']].forEach(([x,e,n])=>add('Tartı: yağ',e,n,`Tartının gördüğü yağ kaybı (${fmt(x)} kg)`,fk.v-t.fatKg,x,'kg'));
+      const L=k0-t.kg, ok=L>=5&&(fk.v-t.fatKg)/L>=0.75; S(5); add('Tartı: yağ','🛡️','Kas kalkanı','İlk 5 kg’ın en az %75’i yağdan gitti',ok?1:0,1); }
+    const v0=Wd.firstOf('visceral');
+    if(v0&&t.visceral!=null){ const VL=[[13,'🌀','Viseral 13'],[12,'🌀','Viseral 12'],[11,'🌀','Viseral 11'],[10,'🟢','Viseral 10: normal bölge'],[9,'🏆','Viseral 9: tartının hedefi']].filter(x=>x[0]<v0.v);
+      if(VL.length){ S(6); VL.forEach(([x,e,n])=>add('Tartı: viseral',e,n.split(':')[0],n.includes(':')?n.split(': ')[1]:`Viseral yağ trendi ${x} ve altı`,v0.v-t.visceral,v0.v-x,'puan')); } }
+    S(6); [[1,'⚖️','İlk tartı'],[10,'📏','On tartı'],[30,'📈','Otuz tartı'],[100,'📊','Yüz tartı'],[200,'🗃️','İki yüz tartı'],[300,'🏛️','Üç yüz tartı']].forEach(([x,e,n])=>add('Tartı disiplini',e,n,`${x} sabah ölçümü`,Wd.recs.length,x,'tartı'));
+  }
   // kademe: seri içinde kolaydan zora, tavanı serinin zorluğu belirler (Taş → … → Efsane)
   const groups=new Map(); L.forEach(b=>{ if(!groups.has(b.ser)) groups.set(b.ser,[]); groups.get(b.ser).push(b); });
   for(const [k,g0] of groups){ const g=[...g0].sort((x,y)=>x.target-y.target), n=g.length; g.forEach((b,r)=>{ b.tier=Madalya.seviye(r,n,cap[k]); }); }
@@ -894,7 +1020,13 @@ function renderHome(st){
      <div><div class="lbl">Genel ortalama</div><div class="val">${st.avg!=null?fmt(st.avg):'—'}</div><div class="lbl">kcal/gün · başlangıçtan beri</div></div>
      <div><div class="lbl">Zamanında bitirmek için</div><div class="val">${fmt(st.required)}</div><div class="lbl">kcal/gün · kalan ${fmt(st.daysLeft)} gün</div></div>
      <div><div class="lbl">${fmt(s.dailyTarget)}/gün planına göre</div><div class="val ${st.planDiff>=0?'green':'red'}">${sgn(st.planDiff)}</div><div class="lbl">kcal</div></div></div>`; }
-  $('#forecast').innerHTML=`<h2>Rota tahmini</h2>${fc}<p class="muted small" style="margin-top:10px">Her kapanan günle yeniden hesaplanır. Kapatılmayan gün kumbaraya 0 yazar, yani deftersiz gün tahmini geriye iter. 🧳 Tatil günleri tahmine katılmaz; takvim o kadar ileri kayar${st.vacTotal?` (şu an +${st.vacTotal} gün)`:''}.</p>`;
+  const cal=st.cal; let cb='';
+  if(cal&&cal.ready&&cal.eta){ const a=cal.ahead,aT=a==null?'':a>=0?`<span class="green">${fmt(a)} gün önde</span>`:`<span class="red">${fmt(-a)} gün geride</span>`;
+    cb=`<div class="calbox"><div class="muted small">⚖️ Tartıyla düzeltilmiş öngörü</div><b class="big2">${trDate(cal.eta)}</b> <span class="muted">(${fmt(cal.etaDays)} gün)</span>
+      <div class="small" style="margin-top:4px">Uyum <b>%${fmt(100*cal.ratio)}</b>: kumbaradaki her 100 kcal’in ~${fmt(100*cal.r)}’i tartıda karşılık buluyor. Gerçek tempo ~<b>${fmt(cal.effPace||0)}</b> kcal/gün · planlanan bitişe göre ${aT}</div></div>`; }
+  else if(cal) cb=`<p class="hint" style="margin-top:10px">⚖️ Tartıyla sağlama ${[cal.need.days?`${cal.need.days} gün`:'',cal.need.n?`${cal.need.n} tartı`:'',cal.need.kg?`kumbaradan ${fmtD(cal.need.kg)} kg daha`:''].filter(Boolean).join(', ')} sonra devreye girecek. O zamana kadar tahmin yalnızca kumbaraya dayanıyor.</p>`;
+  $('#forecast').innerHTML=`<h2>Rota tahmini</h2>${cb}${cal&&cal.ready?'<div class="muted small" style="margin-top:12px">📒 Yalnızca kumbaraya göre:</div>':''}${fc}<p class="muted small" style="margin-top:10px">Her kapanan günle yeniden hesaplanır. Kapatılmayan gün kumbaraya 0 yazar, yani deftersiz gün tahmini geriye iter. 🧳 Tatil günleri tahmine katılmaz; takvim o kadar ileri kayar${st.vacTotal?` (şu an +${st.vacTotal} gün)`:''}.</p>`;
+  $('#scaleCard').innerHTML=scaleCardHTML(st);
   $('#chartCard').innerHTML=`<h2>Yıllık rota</h2>${chartSVG(st)}<h3 style="font-size:13px;color:var(--muted)">Günlük açık</h3>${barsSVG(st)}`;
   $('#vitrin').innerHTML=`<div class="row"><h2>Vitrin</h2><button class="btn sm ghost" id="vitMore" type="button">🔄 Başka göster</button></div>${vitrin(st).map(([e,c,t])=>`<div class="vit"><span class="e">${e}</span><span><span class="vtag">${c}</span>${t}</span></div>`).join('')}`;
   const bl=badges(st), next=bl.filter(b=>!b.done).sort((a,b)=>b.val/b.target-a.val/a.target).slice(0,3);
@@ -941,7 +1073,7 @@ const Madalya=(()=>{
   const seviye=(i,n,max=7)=>n<=1?max:Math.round(1+(max-1)*i/(n-1));   // ilk rozet Taş, son rozet serinin tavanı
   return {svg,seviye,SEVIYE};
 })();
-const fmtU=(v,u)=>u==='km'?fmt1(v):fmt(v);
+const fmtU=(v,u)=>u==='km'||u==='kg'||u==='puan'?fmt1(v):fmt(v);
 function badgeHTML(b){const p=Math.min(100,100*b.val/b.target), t=b.tier||4;
   const prog=b.u?`${fmtU(Math.min(b.val,b.target),b.u)} / ${fmtU(b.target,b.u)} ${b.u}`:'';
   const bestTx=b.best&&b.val>0?` · en iyi: ${trDate(b.best,{day:'numeric',month:'short'})}`:'';
@@ -991,7 +1123,7 @@ function renderCetvel(){
 function renderSettings(){
   const f=$('#f-settings'),s=state.settings;
   if(document.activeElement?.form!==f){ f.elements.targetMode.value=s.targetMode||'remain'; } if(document.activeElement?.form!==f) for(const k of ['startDate','goal','dailyTarget','baseline','startWeight','height','age','factor','foodCaution','caution','stride','ewmaDays']) f.elements[k].value=s[k];
-  $('#scUrl').textContent=`${location.origin}${location.pathname}?d=[Tarih]&aktif=[Aktif Enerji]&adim=[Adım]&m=[Mesafe (metre, ondalıksız)]`;
+  $('#scUrl').textContent=`${location.origin}${location.pathname}?d=[Tarih]&aktif=[Aktif Enerji]&adim=[Adım]&m=[Mesafe (metre, ondalıksız)]&kg=[Ağırlık × 1000]&yag=[Vücut Yağ Oranı × 1000]`;
   const ik=state.settings.inboxKey, pid=(window.FIREBASE_CONFIG||{}).projectId||'kalori-kumbarasi';
   $('#inboxBox').innerHTML=ik?`<p class="small">Bu adres sana özel. Kimseyle paylaşma.</p><p><code id="inboxUrl">https://firestore.googleapis.com/v1/projects/${pid}/databases/(default)/documents/inbox/${ik}/days/</code></p>
     <button class="btn ghost full" id="copyInbox" type="button">Posta kutusu adresini kopyala</button>
@@ -1051,18 +1183,11 @@ function renderStats(st){
     ${K('Ort. harcanan',avgOf(p=>p.burn)!=null?fmt(avgOf(p=>p.burn)):'—','kcal/gün')}
     ${K('Ort. alınan',avgOf(p=>p.intakeAdj)!=null?fmt(avgOf(p=>p.intakeAdj)):'—','kcal/gün · pay dahil')}
     ${K('Yürüyüş / koşu',fmt1(kmT)+' km',fmt(stepsT)+' adım')}
-    ${K('Yağ eşdeğeri',fmt1(Math.max(0,sum)/7700)+' kg','bu dönemde')}
+    ${K('Yağ eşdeğeri',fmt1(Math.max(0,sum)/7700)+' kg','bu dönemde · kumbaraya göre')}
+    ${(()=>{ const W=st.W; if(!W||!days.length) return ''; const a=W.trendAt(addDays(days[0].d,-1))||W.first.t, b=W.trendAt(st.today); if(!a||!b) return '';
+      const dk=b.kg-a.kg; return K('⚖️ Tartı (trend)',sgnD(dk)+' kg',(a.fatKg!=null&&b.fatKg!=null?`yağ ${sgnD(b.fatKg-a.fatKg)} kg · `:'')+'bu dönemde',dk<0?'green':dk>0?'red':''); })()}
   </div></div>`;
   h+=`<div class="card"><h2>Günlük net açık</h2>${days.length?statBars(days):'<p class="muted">Veri yok.</p>'}</div>`;
-
-  const rows=[...days].reverse(), lim=statShowAll?rows.length:Math.min(rows.length,31);
-  h+=`<div class="card"><div class="row"><h2>Gün gün</h2><button class="btn sm ghost" id="csvBtn">⬇️ CSV</button></div><div class="tblwrap"><table class="stbl">
-    <tr><th>Gün</th><th>Hedef</th><th>Harcanan</th><th>Alınan</th><th>Net</th><th>Kumbara</th></tr>
-    ${rows.slice(0,lim).map(p=>{const empty=!p.closed&&!p.hasFood&&!state.entries.some(e=>e.date===p.d&&e.type!=='close');
-      return `<tr class="${p.closed?'':empty||p.vac?'empty':'open'}"><td>${p.vac&&!p.closed?'🧳':p.closed?(p.vac?'🧳':p.hit?'🎯':p.deficit<0?'🔻':'✅'):'⏳'} ${trDate(p.d,{weekday:'short',day:'numeric',month:'short'})}</td>
-      <td class="muted">${p.vac?'—':fmt(p.target)}</td><td>${fmt(p.burn)}</td><td>${p.hasFood?fmt(p.intakeAdj):'—'}</td><td class="${p.vac?'blue':p.deficit<0?'red':p.hit?'green':''}">${sgn(p.deficit)}</td><td>${fmt(p.cum)}</td></tr>`;}).join('')}
-  </table></div>${rows.length>lim?`<button class="btn ghost full tblmore" id="showAllDays">Tümünü göster (${rows.length} gün)</button>`:''}
-  <p class="muted small" style="margin-top:8px">🎯 hedef tuttu · ✅ kapandı · 🔻 eksi gün · ⏳ açık (kumbaraya girmedi) · 🧳 tatil. Soluk satırların net değeri anlık tahmindir.</p></div>`;
 
   h+=`<div class="card"><h2>Haftalar</h2><div class="tblwrap"><table class="stbl"><tr><th>Hafta</th><th>Kapalı</th><th>Toplam</th><th>Ort./gün</th><th>🎯</th></tr>
     ${groupRows(days,mondayOf,k=>trDate(k,{day:'numeric',month:'short'})+' →')}</table></div></div>`;
@@ -1097,18 +1222,125 @@ function renderStats(st){
   $('#statsWrap').innerHTML=h;
 }
 function statsCSV(){ const st=lastSt; if(!st) return;
-  const L=[['tarih','durum','harcanan','alinan_payli','net','kumbara_toplam','adim','yuruyus_km'].join(';')];
-  for(const p of st.series) L.push([p.d,p.vac?(p.closed?'tatil-kapali':'tatil'):p.closed?'kapali':'acik',Math.round(p.burn),Math.round(p.intakeAdj),Math.round(p.deficit),Math.round(p.cum),p.steps,(Math.round(p.footKm*100)/100).toString().replace('.',',')].join(';'));
+  const L=[['tarih','durum','harcanan','alinan_payli','net','kumbara_toplam','adim','yuruyus_km','kilo','kilo_trend','yag_yuzde'].join(';')];
+  const wm=new Map((st.W?.recs||[]).map(r=>[r.date,r])), dc=v=>v==null||!isFinite(v)?'':(Math.round(v*100)/100).toString().replace('.',',');
+  for(const p of st.series){ const r=wm.get(p.d), t=st.W&&p.d>=st.W.first.date?st.W.trendAt(p.d):null;
+    L.push([p.d,p.vac?(p.closed?'tatil-kapali':'tatil'):p.closed?'kapali':'acik',Math.round(p.burn),Math.round(p.intakeAdj),Math.round(p.deficit),Math.round(p.cum),p.steps,dc(p.footKm),dc(r?.kg),dc(t?.kg),dc(r?.fat)].join(';')); }
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\n')],{type:'text/csv'})); a.download=`kaloribank-${st.today}.csv`; a.click(); URL.revokeObjectURL(a.href); }
+/* ---------- Gün gün (ayrı sayfa) ---------- */
+let daysShowAll=false;
+function renderDays(st){
+  const rows=[...st.series].reverse(), lim=daysShowAll?rows.length:Math.min(rows.length,31), wm=new Map((st.W?.recs||[]).map(r=>[r.date,r]));
+  const stepsAll=st.series.reduce((a,p)=>a+p.steps,0), stepDays=st.series.filter(p=>p.steps>0).length, d10=st.series.filter(p=>p.steps>=10000).length;
+  $('#daysWrap').innerHTML=`<div class="card"><div class="row"><h2>Gün gün</h2><button class="btn sm ghost" id="csvBtn">⬇️ CSV</button></div>
+    <p class="muted small" style="margin:0 0 8px">${st.series.length} gün · ortalama <b>${fmt(stepDays?stepsAll/stepDays:0)}</b> adım · 10.000’i geçen <b>${d10}</b> gün${st.W?` · ⚖️ ${st.W.recs.length} tartı`:''}</p>
+    <div class="tblwrap"><table class="stbl dense">
+    <tr><th>Gün</th><th>Hedef</th><th>Harc.</th><th>Alınan</th><th>Net</th><th>Kumbara</th><th>Adım</th><th>⚖️</th></tr>
+    ${rows.slice(0,lim).map(p=>{const empty=!p.closed&&!p.hasFood&&!state.entries.some(e=>e.date===p.d&&e.type!=='close'), w=wm.get(p.d);
+      return `<tr class="${p.closed?'':empty||p.vac?'empty':'open'}"><td>${p.vac&&!p.closed?'🧳':p.closed?(p.vac?'🧳':p.hit?'🎯':p.deficit<0?'🔻':'✅'):'⏳'} ${trDate(p.d,{day:'numeric',month:'short'})}<br><span class="muted">${trDate(p.d,{weekday:'short'})}</span></td>
+      <td class="muted">${p.vac?'—':fmt(p.target)}</td><td>${fmt(p.burn)}</td><td>${p.hasFood?fmt(p.intakeAdj):'—'}</td><td class="${p.vac?'blue':p.deficit<0?'red':p.hit?'green':''}">${sgn(p.deficit)}</td><td title="${fmt(p.cum)} kcal">${fmt1(p.cum/1000)}k</td>
+      <td class="${p.steps>=10000?'green':''}">${p.steps?fmt(p.steps):'—'}</td><td>${w?fmtD(w.kg):'<span class="muted">·</span>'}</td></tr>`;}).join('')}
+  </table></div>${rows.length>lim?`<button class="btn ghost full tblmore" id="showAllDays">Tümünü göster (${rows.length} gün)</button>`:''}
+  <p class="muted small" style="margin-top:8px">🎯 hedef tuttu · ✅ kapandı · 🔻 eksi gün · ⏳ açık (kumbaraya girmedi) · 🧳 tatil. Soluk satırların net değeri anlık tahmindir. Kumbara sütunu bin kcal (k). Yeşil adım: 10.000 ve üstü. ⚖️ o sabahki tartı (ham kg).</p></div>`;
+}
+
+/* ---------- Tartı: grafikler ---------- */
+function miniChart(pts,o={}){   // pts: [{d, v(ham), t(trend), p(kumbara öngörüsü)}]
+  if(!pts.length) return '';
+  const W=340,H=o.h||118,P={l:36,r:8,t:8,b:18}, d0=pts[0].d, d1=o.end&&o.end>pts[pts.length-1].d?o.end:pts[pts.length-1].d, span=Math.max(1,dayDiff(d0,d1));
+  const vals=pts.flatMap(p=>[p.v,p.t,p.p]).filter(x=>x!=null&&isFinite(x)); (o.lines||[]).forEach(l=>vals.push(l.v));
+  let lo=Math.min(...vals),hi=Math.max(...vals); const pad=Math.max((hi-lo)*0.15,o.minPad??0.5); lo-=pad; hi+=pad;
+  const x=d=>P.l+(W-P.l-P.r)*(span?dayDiff(d0,d)/span:0.5), y=v=>P.t+(H-P.t-P.b)*(hi-v)/(hi-lo), dec=o.dec??1;
+  const grid=[lo+pad,(lo+hi)/2,hi-pad].map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" style="stroke:var(--line)"/><text class="t" x="${P.l-5}" y="${(y(v)+3.5).toFixed(1)}" text-anchor="end">${fmtD(v,dec)}</text>`).join('');
+  const lines=(o.lines||[]).map(l=>`<line x1="${P.l}" x2="${W-P.r}" y1="${y(l.v).toFixed(1)}" y2="${y(l.v).toFixed(1)}" style="stroke:var(--blue)" stroke-dasharray="3 4" opacity=".8"/><text class="t" x="${W-P.r}" y="${(y(l.v)-3).toFixed(1)}" text-anchor="end" style="fill:var(--blue)">${esc(l.label)}</text>`).join('');
+  const poly=(k,st)=>{ const q=pts.filter(p=>p[k]!=null&&isFinite(p[k])); if(q.length<2) return ''; return `<polyline points="${q.map(p=>`${x(p.d).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ')}" fill="none" ${st} stroke-linejoin="round" stroke-linecap="round"/>`; };
+  const dots=pts.filter(p=>p.v!=null&&isFinite(p.v)).map(p=>`<circle cx="${x(p.d).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="${pts.length>60?1.8:2.8}" style="fill:var(--muted)" opacity=".85"><title>${p.d}: ${fmtD(p.v,dec)}</title></circle>`).join('');
+  const lastT=[...pts].reverse().find(p=>p.t!=null);
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart">${grid}${lines}${poly('p','style="stroke:var(--green)" stroke-width="2" stroke-dasharray="5 4"')}${dots}${poly('t','style="stroke:var(--gold)" stroke-width="2.6"')}
+    ${lastT?`<circle cx="${x(lastT.d).toFixed(1)}" cy="${y(lastT.t).toFixed(1)}" r="3.6" style="fill:var(--gold)"/>`:''}
+    <text class="t" x="${P.l}" y="${H-4}">${trDate(d0,{day:'numeric',month:'short'})}</text><text class="t" x="${W-P.r}" y="${H-4}" text-anchor="end">${trDate(d1,{day:'numeric',month:'short'})}</text></svg>`;
+}
+const deltaCls=(k,d)=>{ const g=WMAP[k]?.good||0; return !g||Math.abs(d)<1e-9?'':d*g>0?'green':'red'; };
+function nextKgMilestone(W){ return kgMilestones(W.h).filter(x=>x[0]<W.last.t.kg)[0]||null; }
+
+/* ---------- Tartı: ana sayfa kartı ---------- */
+function scaleCardHTML(st){
+  const W=st.W;
+  if(!W) return `<h2>⚖️ Tartı</h2><p class="small muted">Henüz ölçüm yok. Akşam Kestirme kilo ve yağ oranını Apple Sağlık’tan getirecek; istersen şimdi elle de girebilirsin.</p><button class="btn primary full" data-go="add" data-form="weigh">⚖️ Ölçüm ekle</button>`;
+  const L=W.last, t=L.t, k0=W.first.kg, ago=dayDiff(W.first.date,st.today), t7=ago>=7?W.trendAt(addDays(st.today,-7)):null, nx=nextKgMilestone(W), cal=st.cal;
+  const K=(l,v,sub='',cls='')=>`<div><div class="lbl">${l}</div><div class="val ${cls}">${v}</div>${sub?`<div class="sub">${sub}</div>`:''}</div>`;
+  const today=L.date===st.today;
+  return `<div class="row"><h2>⚖️ Tartı</h2><span class="muted small">${today?'✅ bugün tartıldın':`son tartı ${trDate(L.date,{day:'numeric',month:'short'})}`} · bu hafta ${W.days7}/7</span></div>
+    <div class="wbig"><b>${fmtD(t.kg)}</b><span class="muted">kg trend</span>${W.recs.length>1?`<span class="small ${deltaCls('kg',t.kg-k0)}">${sgnD(t.kg-k0)} kg ilk tartıdan beri</span>`:'<span class="small muted">· ilk ölçüm, başlangıç noktan</span>'}</div>
+    <p class="hint" style="margin:2px 0 10px">Son ham ölçüm ${fmtD(L.kg)} kg${L.fat?` · %${fmtD(L.fat)} yağ`:''}. Trend, günlük su ve tuz dalgalanmasını süzer; asıl sinyal o.</p>
+    <div class="kgrid">
+      ${K('🔥 Yağ oranı',t.fat!=null?'%'+fmtD(t.fat):'—',t.fatKg!=null?`${fmtD(t.fatKg)} kg yağ`:'')}
+      ${K('🏋️ Yağsız kütle',t.lean!=null?fmtD(t.lean)+' kg':'—','kas + kemik + su')}
+      ${K('📆 Son 7 gün',t7?sgnD(t.kg-t7.kg)+' kg':'—',t7?'trend değişimi':'7 günlük veri birikince',t7?deltaCls('kg',t.kg-t7.kg):'')}
+      ${K('🎯 Sıradaki eşik',nx?`${fmtD(t.kg-nx[0])} kg`:'🏁',nx?`${nx[1]} ${nx[2]}`:'tüm kilo eşikleri geçildi')}
+    </div>
+    ${cal?`<p class="small" style="margin:10px 0 0">${cal.ready?`🔬 Kumbara–tartı uyumu <b>%${fmt(100*cal.ratio)}</b> · tahmin buna göre düzeltiliyor.`:`🔬 Sağlama için: ${[cal.need.days?`${cal.need.days} gün`:'',cal.need.n?`${cal.need.n} tartı`:'',cal.need.kg?`kumbaradan ${fmtD(cal.need.kg)} kg`:''].filter(Boolean).join(' · ')} daha.`}</p>`:''}
+    <div class="g2" style="margin-top:12px"><button class="btn" data-go="add" data-form="weigh">⚖️ Ölçüm ${today?'düzenle':'ekle'}</button><button class="btn ghost" data-go="stats" data-form="tarti">📈 Ayrıntılar</button></div>`;
+}
+
+/* ---------- Tartı sayfası ---------- */
+function renderScale(st){
+  const W=st.W, el=$('#scaleWrap');
+  if(!W){ el.innerHTML=`<div class="card">${scaleCardHTML(st)}</div>`; return; }
+  const L=W.last, t=L.t, cal=st.cal;
+  let h=`<div class="card"><div class="row"><h2>Son ölçüm</h2><span class="muted small">${trDate(L.date,{weekday:'short',day:'numeric',month:'long'})}${L.time?' · '+esc(L.time):''}${L.src?' · '+esc(L.src):''}</span></div>
+    <div class="kgrid">${WF.filter(f=>L[f.k]!=null).map(f=>{ const f0=W.firstOf(f.k), d=t[f.k]-f0.v;
+      return `<div><div class="lbl">${f.e} ${f.n}</div><div class="val">${f.u==='%'?'%':''}${fmtW(f.k,L[f.k])}${f.u&&f.u!=='%'?` <small class="muted">${f.u}</small>`:''}</div><div class="sub">trend ${fmtW(f.k,t[f.k])}${W.recs.length>1&&f0.d!==st.today?` · <span class="${deltaCls(f.k,d)}">${sgnD(d,f.d)}</span>`:''}</div></div>`; }).join('')}</div>
+    <div class="g2" style="margin-top:12px"><button class="btn primary" data-go="add" data-form="weigh">⚖️ Ölçüm ekle</button><button class="btn ghost" data-wedit="${L.date}">✏️ Son ölçümü düzenle</button></div>
+    <p class="hint" style="margin-top:8px">Renkler ilk ölçüme göre trendin yönünü gösterir: yeşil iyi yönde. Yağ kütlesi ve yağsız kütle kilo × yağ oranından hesaplanır.</p></div>`;
+
+  // sağlama
+  h+=`<div class="card"><h2>🔬 Kumbara ↔ tartı sağlaması</h2>`;
+  if(cal){ const pts=W.recs.map(r=>({d:r.date,v:r.kg,t:r.t.kg,p:r.pt}));
+    h+=`<div class="fcgrid"><div><div class="lbl">Kumbaranın öngördüğü</div><div class="val">${sgnD(-cal.pred)} kg</div><div class="lbl">ilk tartıdan beri kapanan günler</div></div>
+      <div><div class="lbl">Tartının trendi</div><div class="val ${cal.obs>0?'green':cal.obs<0?'red':''}">${sgnD(-cal.obs)} kg</div><div class="lbl">${cal.n} tartı · ${cal.days} gün</div></div></div>
+      <div class="calbox">${cal.ratio==null?'<span class="small">Kumbara henüz anlamlı bir kayıp öngörmedi; oran birkaç kapanan günden sonra oluşacak.</span>':`<div class="muted small">Uyum oranı ${cal.ready?'':'(önizleme, henüz güvenilir değil)'}</div><b class="big2">%${fmt(100*cal.ratio)}</b>
+        <div class="small" style="margin-top:4px">${cal.ratio>=0.85&&cal.ratio<=1.15?'Kumbara ile tartı el ele gidiyor. Hesap dürüst.':cal.ratio<0.85?'Tartı, kumbaranın vaat ettiğinden az kayıp görüyor. Sızıntı adayları: Fitbit/saat aktif enerjiyi şişiriyor olabilir, porsiyonlar eksik yazılıyor olabilir ya da kapatılmayan ziyafet günleri var.':'Tartı, kumbaradan fazla kayıp görüyor. Başlarda glikojen ve su kaybı bunu yapar; birkaç hafta sonra oturur. Sürerse temkin katsayıları fazla sıkıdır.'}</div>`}</div>
+      ${cal.ready?'':`<p class="hint" style="margin-top:8px">Tahmini düzeltmeye başlaması için: en az 21 gün, 8 tartı ve kumbarada 1 kg’lık öngörü. Eksik: ${[cal.need.days?`${cal.need.days} gün`:'',cal.need.n?`${cal.need.n} tartı`:'',cal.need.kg?`${fmtD(cal.need.kg)} kg öngörü`:''].filter(Boolean).join(' · ')||'—'}.</p>`}
+      ${pts.length>1?miniChart(pts,{h:140,end:st.today})+`<div class="legend"><span><i style="background:var(--muted);height:6px;width:6px;border-radius:50%"></i>sabah tartısı</span><span><i style="background:var(--gold)"></i>tartı trendi</span><span><i style="background:var(--green)"></i>kumbaranın öngördüğü</span></div>`:''}
+      <p class="hint" style="margin-top:8px">Nasıl hesaplanıyor? Kumbaranın her kapanan günü 7.700 kcal = 1 kg varsayımıyla bir “olması gereken kilo” çizgisi üretir. Bu çizgi tartıyla <b>aynı ortalamadan</b> geçirilir ki iki taraf da aynı gecikmeyle karşılaştırılsın. Oran, gerçek kaybın öngörülen kayba bölümüdür.</p>`; }
+  h+=`</div>`;
+
+  // hedef yolu
+  if(t.lean!=null){ const tg=[28,25,23,20,18,15].filter(x=>x<t.fat);
+    h+=`<div class="card"><h2>🧭 Hedef yolu: yağ oranı → kilo</h2><p class="small muted" style="margin:0 0 8px">Bugünkü yağsız kütlen (${fmtD(t.lean)} kg) korunursa her yağ oranı şu kiloya denk gelir:</p>
+      <div class="tblwrap"><table class="stbl"><tr><th>Yağ oranı</th><th>Kilo</th><th>Kalan</th><th>Kumbarada</th>${cal?.ready?'<th>Bu tempoyla</th>':''}</tr>
+      ${tg.map(x=>{ const kg=t.lean/(1-x/100), rem=t.kg-kg, kc=rem*KCAL_PER_KG_FAT, pc=cal?.ready?cal.effPace:null;
+        return `<tr><td>%${x}${x===23?' <span class="muted small">tartının normali</span>':x===15?' <span class="muted small">75–80 kg bölgesi</span>':''}</td><td><b>${fmtD(kg)}</b></td><td>${fmtD(rem)} kg</td><td>${fmt(kc/1000)}k kcal</td>${cal?.ready?`<td>${pc>0?'~'+fmt(kc/pc/30.4)+' ay':'—'}</td>`:''}</tr>`; }).join('')}</table></div>
+      <p class="hint" style="margin-top:8px">Gerçekte yağla birlikte biraz yağsız kütle de gider; kuvvet çalışması ve yeterli protein bu payı küçültür. Bu yüzden tablo bir pusula, varış noktası değil.</p></div>`; }
+
+  // trendler
+  h+=`<div class="card"><h2>📈 Bütün ölçümlerin trendi</h2><p class="hint" style="margin:0">Gri noktalar ham ölçüm, altın çizgi trend (Hacker’s Diet usulü, günlük %10 ağırlık).</p>
+    ${WF.map(f=>{ const pts=W.recs.filter(r=>r[f.k]!=null).map(r=>({d:r.date,v:r[f.k],t:r.t[f.k]})); if(!pts.length) return '';
+      const f0=pts[0], d=t[f.k]-f0.v, nx=f.k==='kg'?nextKgMilestone(W):null;
+      return `<div class="mtr"><div class="mh"><span>${f.e} ${f.n}</span><span><b>${f.u==='%'?'%':''}${fmtW(f.k,t[f.k])}${f.u&&f.u!=='%'?' '+f.u:''}</b>${pts.length>1?` <span class="small ${deltaCls(f.k,d)}">${sgnD(d,f.d)}</span>`:''} <span class="muted small">· ${pts.length} ölçüm</span></span></div>
+        ${pts.length>1?miniChart(pts,{dec:f.d,minPad:f.k==='bmrS'?10:f.d===0?0.6:f.d===2?0.03:0.3,end:st.today,lines:nx?[{v:nx[0],label:nx[2]}]:[]}):`<p class="hint" style="margin:4px 0 0">İlk ölçüm: ${fmtW(f.k,f0.v)}${f.u?' '+f.u:''}. Çizgi ikinci ölçümle başlar.</p>`}</div>`; }).join('')}</div>`;
+
+  // ölçüm geçmişi
+  const rows=[...W.recs].reverse();
+  h+=`<div class="card"><h2>🗂️ Ölçümler</h2><div class="tblwrap"><table class="stbl dense"><tr><th>Tarih</th><th>kg</th><th>Yağ %</th><th>Yağ kg</th><th>Yağsız</th><th>Vis.</th><th>Kaslı</th><th>Su %</th><th></th></tr>
+    ${rows.map(r=>`<tr><td>${trDate(r.date,{day:'numeric',month:'short'})}${r.src==='kestirme'?' 📲':''}</td><td><b>${fmtD(r.kg)}</b></td><td>${fmtW('fat',r.fat)}</td><td>${fmtW('fatKg',r.fatKg)}</td><td>${fmtW('lean',r.lean)}</td><td>${fmtW('visceral',r.visceral)}</td><td>${fmtW('muscle',r.muscle)}</td><td>${fmtW('water',r.water)}</td>
+      <td><button class="btn sm ghost" data-wedit="${r.date}" title="Düzenle">✏️</button><button class="x" data-del="${r.id}" aria-label="Sil">×</button></td></tr>`).join('')}</table></div>
+    <p class="hint" style="margin-top:8px">📲 Kestirme ile gelen. Ayrıntılı değerleri (su, kas, viseral…) ✏️ ile ekleyebilirsin.</p></div>`;
+  el.innerHTML=h;
+}
+let statPage='ozet';
+function setStatPage(p){ statPage=p; $$('#statPage button').forEach(b=>b.classList.toggle('active',b.dataset.sp===p)); $$('#v-stats .sp').forEach(x=>x.style.display=x.id==='sp-'+p?'block':'none'); }
+$('#statPage').addEventListener('click',e=>{ const b=e.target.closest('[data-sp]'); if(b){ setStatPage(b.dataset.sp); window.scrollTo({top:0}); } });
+$('#daysWrap').addEventListener('click',e=>{ if(e.target.closest('#csvBtn')) return statsCSV(); if(e.target.closest('#showAllDays')){ daysShowAll=true; renderDays(lastSt);} });
 document.addEventListener('click',e=>{ if(e.target.closest('#vitMore')){ vitShift++; if(lastSt) renderHome(lastSt); } if(e.target.closest('#factMore')){ factShift++; if(lastSt) renderHome(lastSt); } });
 $('#statSeg').addEventListener('click',e=>{const b=e.target.closest('[data-r]'); if(!b) return; statRange=b.dataset.r; statShowAll=false; $$('#statSeg button').forEach(x=>x.classList.toggle('active',x===b)); if(lastSt) renderStats(lastSt);});
-$('#statsWrap').addEventListener('click',e=>{ if(e.target.closest('#csvBtn')) return statsCSV(); if(e.target.closest('#showAllDays')){ statShowAll=true; renderStats(lastSt);} });
 
 let lastSt=null;
 function render(){
   if(!state.ready) return;
   const st=computeStats(); lastSt=st;
-  renderHome(st); renderStats(st); renderBadges(st); renderHistory(st); renderCetvel(); renderSettings(); renderVac(st); fillFoodUI(); updatePreviews(); vacPreview();
+  renderHome(st); renderStats(st); renderDays(st); renderScale(st); renderBadges(st); renderHistory(st); renderCetvel(); renderSettings(); renderVac(st); fillFoodUI(); updatePreviews(); vacPreview();
   $('#sync').textContent=backend?.name==='firebase'?(navigator.onLine?'☁️ senkron':'☁️ çevrimdışı'):'📱 yerel';
   try{ const bl=badges(st), doneIds=new Set(bl.filter(b=>b.done).map(b=>b.id));
     const stored=JSON.parse(localStorage.getItem(SEEN_KEY)||'[]'), seen=new Set(stored.filter(id=>doneIds.has(id))); // veriler düzelince geri alınan rozetler "görüldü" listesinden de düşer; gerçekten kazanılınca yeniden kutlanır
@@ -1147,7 +1379,7 @@ async function FirebaseBackend(cfg){
   A.onAuthStateChanged(auth,user=>{ unsubs.forEach(u=>u()); unsubs=[];
     if(!user){ me=null; state.user=null; state.ready=false; $('#login').classList.add('show'); return; }
     me=user.uid; state.user={email:user.email}; $('#login').classList.remove('show');
-    let gE=false,gS=false; const chk=()=>{ if(gE&&gS&&!state.ready){ state.ready=true; processIngest(); startInbox(); } render(); };
+    let gE=false,gS=false; const chk=()=>{ if(gE&&gS&&!state.ready){ state.ready=true; processIngest(); seedWeigh(); startInbox(); } render(); };
     /* Arka plan posta kutusu: kestirme tarayıcı açmadan inbox/{anahtar}/days/{zaman} belgesine yazar; uygulama açılınca işleyip siler */
     const startInbox=async()=>{ try{
       // Anahtar bir kez üretilir ve asla değişmez: önbellek bayat olabilir, karar vermeden önce sunucudaki ayara bak
@@ -1160,9 +1392,10 @@ async function FirebaseBackend(cfg){
         const docs=snapDocs.map(d=>({id:d.id,q:String(d.data().q||'')})).filter(d=>!seen.has(d.id)).sort((a,b)=>a.id<b.id?-1:1);
         for(const d of docs){ seen.add(d.id); const qs=d.q.includes('?')?d.q.slice(d.q.indexOf('?')+1):d.q, r=parseIngest(new URLSearchParams(qs));
           if(isFinite(r.active)){ const cur=state.entries.find(e=>e.id==='health-'+r.date); if(!cur||!cur.createdAt||!r.at||r.at>=cur.createdAt) await be.put(healthEntry(r.date,r.active,r.steps,r.km,'kestirme',r.at)); }
+          const wi=weighFromIngest(r); if(wi) await be.put(wi);
           F.deleteDoc(F.doc(db,'inbox',key,'days',d.id)).catch(e=>toast('⚠️ Kutu temizlenemedi: '+e.code)); }
         if(docs.length){ const last=docs[docs.length-1], qs=last.q.includes('?')?last.q.slice(last.q.indexOf('?')+1):last.q, r=parseIngest(new URLSearchParams(qs));
-          toast(`📬 Kestirmeden veri geldi: ${trDate(r.date,{day:'numeric',month:'long'})} · ${fmt(r.active)} aktif kcal · ${fmt(r.steps)} adım${docs.length>1?` (${docs.length} gönderim)`:''}`,5000); }
+          toast(`📬 Kestirmeden veri geldi: ${trDate(r.date,{day:'numeric',month:'long'})}${isFinite(r.active)?` · ${fmt(r.active)} aktif kcal · ${fmt(r.steps)} adım`:''}${isFinite(r.kg)?` · ⚖️ ${fmtD(r.kg)} kg`:''}${docs.length>1?` (${docs.length} gönderim)`:''}`,5000); }
         return docs.length; };
       be.checkInbox=async(loud)=>{ try{ const sn=await (F.getDocsFromServer?F.getDocsFromServer(col):F.getDocs(col)); const n=await handle(sn.docs); state.inboxErr=null; state.inboxOk=true; if(loud&&!n) toast('📭 Kutu boş, yeni kayıt yok.'); render(); }
         catch(e){ state.inboxErr='okuma: '+(e.code||e.message); render(); if(loud) toast('⚠️ Kutu okunamadı: '+(e.code||e.message),5000); } };
@@ -1180,16 +1413,24 @@ async function FirebaseBackend(cfg){
 let pendingIngest=null;
 function parseIngest(p){ const d=String(p.get('d')||''), tm=d.match(/[_T ](\d{1,2})[-:.](\d{2})/);
   let at=null; if(tm){ const [y,mo,da]=normDate(d).split('-').map(Number); at=new Date(y,mo-1,da,+tm[1],+tm[2]).getTime(); }
-  return {date:normDate(d),active:numSum(p.get('aktif')),steps:Math.round(numSum(p.get('adim')))||0,km:p.has('m')?numSum(p.get('m'))/1000:numSum(p.get('km')),at}; }
-(()=>{ const p=new URLSearchParams(location.search); if(p.has('aktif')||p.has('adim')){ pendingIngest=parseIngest(p); history.replaceState(null,'',location.pathname); } })();
+  return {date:normDate(d),active:numSum(p.get('aktif')),steps:Math.round(numSum(p.get('adim')))||0,km:p.has('m')?numSum(p.get('m'))/1000:numSum(p.get('km')),at,
+    kg:normKg(numSum(p.get('kg'))),fat:normFat(numSum(p.get('yag')))}; }
+/* Kestirmeden gelen tartı: o günün kaydıyla birleşir; elle girilen ayrıntılar (su, kas, viseral…) korunur */
+function weighFromIngest(r){ if(!isFinite(r.kg)) return null; const id='weigh-'+r.date, cur=state.entries.find(x=>x.id===id)||(id===SEED_WEIGH.id?SEED_WEIGH:null);
+  const o={...(cur||{}),id,date:r.date,type:'weigh',kg:r.kg,src:cur?.src||'kestirme',createdAt:cur?.createdAt||Date.now(),syncedAt:Date.now()}; if(isFinite(r.fat)) o.fat=r.fat; return o; }
+const DEV_LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).has('yerel');
+(()=>{ const p=new URLSearchParams(location.search); if(p.has('aktif')||p.has('adim')||p.has('kg')){ pendingIngest=parseIngest(p); history.replaceState(null,'',location.pathname); } })();
 const healthEntry=(date,active,steps,km,src='elle',at=null)=>({id:'health-'+date,date,type:'health',active:Math.round(active||0),steps:steps||0,km:isFinite(km)?Math.round(km*100)/100:0,src,createdAt:at||Date.now()});
-function processIngest(){ if(!pendingIngest) return; const p=pendingIngest; pendingIngest=null;
-  if(!isFinite(p.active)) return toast('⚠️ Kestirmeden aktif enerji okunamadı.');
-  backend.put(healthEntry(p.date,p.active,p.steps,p.km,'kestirme',p.at)); toast(`⌚ ${trDate(p.date,{day:'numeric',month:'long'})}: ${fmt(p.active)} aktif kcal alındı (tabana göre ${sgn(p.active-state.settings.baseline)})`,5000); }
+function processIngest(){ if(!pendingIngest) return; const p=pendingIngest; pendingIngest=null; const msg=[];
+  if(isFinite(p.active)){ backend.put(healthEntry(p.date,p.active,p.steps,p.km,'kestirme',p.at)); msg.push(`⌚ ${fmt(p.active)} aktif kcal (tabana göre ${sgn(p.active-state.settings.baseline)})`); }
+  const w=weighFromIngest(p); if(w){ backend.put(w); msg.push(`⚖️ ${fmtD(w.kg)} kg${w.fat?` · %${fmtD(w.fat)} yağ`:''}`); }
+  if(!msg.length) return toast('⚠️ Kestirmeden veri okunamadı.');
+  toast(`${trDate(p.date,{day:'numeric',month:'long'})}: ${msg.join(' · ')} alındı`,5000); }
 
 /* ---------- formlar ---------- */
-function setForm(f){ $$('#formSeg button').forEach(b=>b.classList.toggle('active',b.dataset.f===f)); $$('.frm').forEach(x=>x.style.display=x.id==='f-'+f?'block':'none'); updatePreviews(); }
-function go(v,form){ $$('.view').forEach(x=>x.classList.toggle('active',x.id==='v-'+v)); $$('.tabbar button').forEach(b=>b.classList.toggle('active',b.dataset.go===v)); if(form) setForm(form); window.scrollTo({top:0}); }
+function setForm(f){ $$('#formSeg button').forEach(b=>{ b.classList.toggle('active',b.dataset.f===f); if(b.dataset.f===f) try{ b.scrollIntoView({inline:'center',block:'nearest'}); }catch(_){} }); $$('.frm').forEach(x=>x.style.display=x.id==='f-'+f?'block':'none'); if(f==='weigh') fillWeigh(); updatePreviews(); }
+function go(v,form){ $$('.view').forEach(x=>x.classList.toggle('active',x.id==='v-'+v)); $$('.tabbar button').forEach(b=>b.classList.toggle('active',b.dataset.go===v));
+  if(form&&v==='add') setForm(form); if(form&&v==='stats') setStatPage(form); window.scrollTo({top:0}); }
 $$('.frm input[name=date]').forEach(i=>i.value=todayStr());
 const fo=f=>Object.fromEntries(new FormData(f).entries());
 $('#actSel').innerHTML=Object.entries(ACTS).map(([k,a])=>`<option value="${k}">${a.e} ${a.n}</option>`).join('');
@@ -1274,7 +1515,25 @@ function updatePreviews(){
   $('#foodInfo').innerHTML=known?`${known.ce||''} ${esc(known.cat||'')} · ${known.k100!=null?fmt(known.k100)+' kcal/100 g':''}${known.u&&known.ukc!=null?` · 1 ${esc(known.u)} = ${fmt(known.ukc)} kcal`:''}${known.builtin?' · <span class="tag">hazır, yaklaşık</span>':known.src?` · 📎 ${esc(known.src)}`:''} · <a href="#" data-edit="${esc(known.n)}">✏️ cetvelde düzelt</a>`:'';
   const c=eatCalc(); $('#eatPrev').textContent=c&&c.kcal!=null?`${fmt(c.kcal)} kcal`:'—';
   const h=$('#f-health'),hv=num(h.elements.active.value); $('#hPrev').textContent=isFinite(hv)?`${sgn(hv-state.settings.baseline)} kcal`:'—';
+  const wf=$('#f-weigh'), wk=normKg(num(wf.elements.kg.value)), wy=normFat(num(wf.elements.fat.value)), hm=(+state.settings.height||180)/100;
+  $('#wPrev').textContent=isFinite(wk)?`VKE ${fmtD(wk/(hm*hm))}`:'—';
+  $('#wPrevSub').textContent=isFinite(wk)&&isFinite(wy)?`yağ ${fmtD(wk*wy/100)} kg · yağsız ${fmtD(wk*(1-wy/100))} kg`:'';
 }
+/* Tartı formu: seçilen günün kaydı varsa doldurur (düzenleme), yoksa boşaltır */
+function fillWeigh(date){ const f=$('#f-weigh'); if(date) f.elements.date.value=date; const d=f.elements.date.value||todayStr(), cur=state.entries.find(e=>e.id==='weigh-'+d);
+  for(const k of ['kg','fat',...WEXTRA]) f.elements[k].value=cur&&cur[k]!=null?cur[k]:'';
+  $('#wMore').open=!!(cur&&WEXTRA.some(k=>cur[k]!=null)); }
+$('#f-weigh').elements.date.addEventListener('change',()=>{ fillWeigh(); updatePreviews(); });
+$('#f-weigh').addEventListener('submit',e=>{ e.preventDefault(); const f=e.target, d=f.elements.date.value||todayStr(), kg=normKg(num(f.elements.kg.value));
+  if(!isFinite(kg)) return toast('Kiloyu gir (30–300 kg).');
+  const id='weigh-'+d, cur=state.entries.find(x=>x.id===id), o={id,date:d,type:'weigh',kg,src:cur?.src&&cur.src!=='elle'?cur.src:'elle',createdAt:cur?.createdAt||Date.now(),editedAt:Date.now()};
+  if(cur?.time) o.time=cur.time;
+  const fat=normFat(num(f.elements.fat.value)); if(f.elements.fat.value!==''&&!isFinite(fat)) return toast('Yağ oranı %3–70 arasında olmalı.'); if(isFinite(fat)) o.fat=fat;
+  for(const k of WEXTRA){ const v=num(f.elements[k].value); if(isFinite(v)&&v>0) o[k]=v; }
+  const prev=lastSt?.W?.last; backend.put(o);
+  toast(`⚖️ ${trDate(d,{day:'numeric',month:'long'})}: ${fmtD(kg)} kg${isFinite(fat)?` · %${fmtD(fat)} yağ`:''} kaydedildi${prev&&prev.date<d?` (önceki tartıya göre ${sgnD(kg-prev.kg)} kg; tek ölçüm değil, trend önemli)`:''}`,4500);
+  go('stats','tarti'); });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-wedit]'); if(!b) return; go('add','weigh'); fillWeigh(b.dataset.wedit); $('#wMore').open=true; updatePreviews(); });
 $('#actSel').addEventListener('change',()=>{actFields();updatePreviews();});
 $('#unitSel').addEventListener('change',()=>{$('#unitSel').dataset.user='1';updatePreviews();});
 $$('.frm').forEach(f=>f.addEventListener('input',updatePreviews));
@@ -1428,9 +1687,9 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) render()
 /* ---------- başlat ---------- */
 (async()=>{ actFields(); unitOptions();
   let cfg=null; try{ cfg=(await import('./firebase-config.js')).firebaseConfig; }catch(e){}
-  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).has('yerel')) cfg=null;   // geliştirme: bilgisayarda yerel modla dene
+  if(DEV_LOCAL) cfg=null;   // geliştirme: bilgisayarda yerel modla dene
   if(cfg&&cfg.apiKey&&!/BURAYA/i.test(cfg.apiKey)){ try{ backend=await FirebaseBackend(cfg); return; }catch(e){ toast('⚠️ Firebase yüklenemedi, yerel moda geçildi.'); } }
-  backend=LocalBackend; LocalBackend.load(); state.ready=true; processIngest(); render(); })();
+  backend=LocalBackend; LocalBackend.load(); state.ready=true; processIngest(); seedWeigh(); render(); })();
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>

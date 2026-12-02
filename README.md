@@ -53,6 +53,18 @@ Bu noktada uygulama yerel modda çalışır. Denemek için yeterli.
    Mesafe metre olarak ve ondalıksız gönderilir (`m=14285`). Kestirmeler ondalık virgülü ("14,29") adres ayırıcı sanıp URL'yi böldüğü için `km=` yerine `m=` kullanılır; `km=` hâlâ kabul edilir.
 7. **URL'leri Aç** (*Open URLs*).
 
+### 4b. Tartıyı Kestirme'ye ekle (Zepp Life → Apple Sağlık → KaloriBank)
+Zepp Life sabah tartısının **kilo, VKE, yağ oranı ve yağsız kütle** değerlerini Apple Sağlık'a yazar. Kestirme bunlardan ikisini (kilo ve yağ oranı) her akşam gönderir. Mevcut kestirmenin URL / gönderim adımından **önce** şunları ekle:
+
+1. **Sağlık Örneklerini Bul**: Tür **Ağırlık**, Başlangıç tarihi **bugün**, Sırala **Başlangıç Tarihi · En Yeni İlk**, Sınır **1**.
+2. **Hesapla**: sonuç **× 1000** → **Sayıyı Yuvarla** (Kesirli kısım yok) → değişken `Kilo` (ör. 101200).
+3. 1–2'yi **Vücut Yağ Oranı** için tekrarla → `Yag`.
+4. Gönderilen adresin / metnin sonuna ekle: `&kg=[Kilo]&yag=[Yag]`
+
+Neden × 1000? Kestirmeler ondalık virgülü liste ayırıcı sanıp adresi bölüyor; tam sayı göndermek bu tuzağı aşar. Uygulama 101200'ü 101,2 kg'a, yağ oranını hangi biçimde gelirse gelsin (0,33 · 33 · 330 · 33000) %33'e kendisi çevirir. O gün tartılmadıysan bu alanlar boş gelir ve yok sayılır.
+
+Su, protein, kas, kemik, viseral yağ, bazal metabolizma, vücut puanı ve vücut yaşı Apple Sağlık'a yazılmaz; bunları **Ekle → ⚖️ Tartı** formundan haftada bir girmen yeter. Kestirme aynı günün kaydına yalnızca kilo ve yağ oranını yazar, elle girdiklerini silmez.
+
 **Otomasyon:** Kestirmeler → Otomasyon → + → **Günün Saati: 22:00, Her Gün** → **Hemen Çalıştır** → *Kumbaraya Gönder*.
 
 Notlar:
@@ -79,6 +91,16 @@ Notlar:
 - **Dinamik tahmin:** kapanan günlerin üstel ağırlıklı ortalaması (14 günlük hafıza). Kapatılmayan gün 0 sayılır.
 - **Güvenlik uyarıları:** günlük açık 1.200 kcal’i geçerse ya da yenen miktar bazal metabolizmanın altında kalırsa.
 - **Tema:** başlıktaki ☀️/🌙 düğmesi ya da Ayarlar → Görünüm (otomatik / açık / koyu).
+
+## Tartı modülü (v4)
+- **Ölçüm:** günde bir kayıt (`weigh-YYYY-MM-DD`). Kilo zorunlu, gerisi isteğe bağlı. VKE boydan, yağ kütlesi ve yağsız kütle kilo × yağ oranından hesaplanır.
+- **Trend:** *The Hacker's Diet* usulü üstel ortalama, günlük %10 ağırlık. İki tartı arasında Δ gün varsa ağırlık 1 − 0,9^Δ olur, yani seyrek tartı da tutarlı trend verir. Ekranda büyük sayı her zaman trenddir, ham ölçüm küçük nokta olarak görünür.
+- **Kilo hesabı:** ilk tartıdan sonra bazal metabolizma ve aktivite hesapları tartının trend kilosunu kullanır. Öncesinde eskisi gibi biriken açıkla azaltılır.
+- **Kumbara ↔ tartı sağlaması:** kumbaranın kapanan günleri 7.700 kcal = 1 kg ile bir "olması gereken kilo" çizgisi üretir. Bu çizgi tartıyla **aynı ortalamadan** geçirilir (aynı gecikme, adil karşılaştırma). *Uyum oranı = tartının trendindeki kayıp ÷ kumbaranın öngördüğü kayıp.*
+- **Düzeltilmiş öngörü:** en az **21 gün, 8 tartı ve 1 kg'lık öngörü** biriktiğinde devreye girer. Rota tahmini, uyum oranıyla düzeltilmiş tempoyu (0,25–1,5 aralığında sınırlı) ana tahmin olarak gösterir, kumbaranın kendi tahmini altta kalır. Günlük hedef değişmez.
+- **Hedef yolu:** bugünkü yağsız kütle korunursa %28, %25, %23, %20, %18 ve %15 yağ oranının denk geldiği kilo, kalan kg ve kcal.
+- **Rozetler:** kilo eşikleri (100, VKE 30, 95, 90, 85, VKE 25, 80, 75), yağ oranı eşikleri, tartının gördüğü yağ kaybı, viseral yağ, Kas kalkanı ve tartı disiplini. Hepsi tek bir şanslı sabaha değil, **trende** bakar.
+- **İstatistik** sekmesi üç sayfadır: 📊 Özet · 📅 Gün gün (adım ve sabah tartısı sütunlarıyla, CSV) · ⚖️ Tartı.
 
 ## Bilgisayarda deneme
 `python -m http.server` ile klasörü sun, `http://localhost:8000/?yerel` adresini aç: Firebase yerine tarayıcıda yerel modla çalışır.
