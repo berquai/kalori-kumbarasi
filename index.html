@@ -221,11 +221,13 @@ html[data-layout=desk] .tabbar{top:0;bottom:0;right:auto;width:92px;flex-directi
 html[data-layout=desk] .tabbar button{flex:0 0 auto;padding:10px 0;border-radius:12px;font-size:11.5px}
 html[data-layout=desk] .tabbar button.active{background:var(--card)}
 html[data-layout=desk] .tabbar button:hover{color:var(--text)}
-html[data-layout=desk] main{max-width:1880px;padding:6px 22px}
+html[data-layout=desk] main{max-width:2400px;padding:6px 22px}
 html[data-layout=desk] .card{margin:0 0 16px}
 html[data-layout=desk] main>.view>.card:first-child,html[data-layout=desk] .sp>.card:first-child{margin-top:14px}
-html[data-layout=desk] #v-home.active{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.9fr);gap:0 16px;align-items:start;padding-top:14px}
-html[data-layout=desk] #v-home .col{display:block;min-width:0}
+html[data-layout=desk] #v-home.active{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.9fr);gap:0 16px;align-items:stretch;padding-top:14px}
+html[data-layout=desk] #v-home .col{display:flex;flex-direction:column;min-width:0}
+html[data-layout=desk] #v-home .col>.card:last-child{flex:1 1 auto}
+html[data-layout=desk] #v-home.measuring{align-items:start}html[data-layout=desk] #v-home.measuring .col>.card:last-child{flex:none}
 html[data-layout=desk] #v-home .quick{margin:0 0 16px}
 html[data-layout=desk] #v-home .quick{grid-template-columns:repeat(4,1fr)}
 html[data-layout=desk] #statsWrap,html[data-layout=desk] #scaleWrap{columns:3 380px;column-gap:16px}
@@ -270,11 +272,11 @@ html[data-layout=desk] #toast{left:calc(50% + 46px)}
     <div class="card" id="forecast"></div>
     <div class="card" id="scaleCard"></div>
     <div class="card" id="chartCard"></div>
+    <div class="card" id="fact"></div>
    </div>
    <div class="col">
     <div class="card" id="vitrin"></div>
     <div class="card" id="nextBadges"></div>
-    <div class="card" id="fact"></div>
    </div>
   </section>
 
@@ -585,7 +587,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>appl
 applyTheme(document.documentElement.dataset.theme||'auto');
 /* ---------- düzen (cihaza özel): auto = 1100 px ve üstü masaüstü ---------- */
 let layoutPref='auto'; try{ layoutPref=localStorage.getItem('kk-layout')||'auto'; }catch(e){}
-function applyLayout(p=layoutPref){ layoutPref=p; try{ localStorage.setItem('kk-layout',p); }catch(e){}
+function applyLayout(p=layoutPref){ setTimeout(()=>typeof fitSoon==='function'&&fitSoon(),0); layoutPref=p; try{ localStorage.setItem('kk-layout',p); }catch(e){}
   const desk=p==='desk'||(p==='auto'&&innerWidth>=1100), cur=document.documentElement.dataset.layout, nw=desk?'desk':'mob';
   document.documentElement.dataset.layout=nw;
   $('#layoutBtn').textContent=desk?'📱':'🖥️'; $('#layoutBtn').title=desk?'Mobil düzene geç':'Masaüstü düzenine geç';
@@ -794,7 +796,7 @@ const FOODEQ=[['🥯','simit',300],['🫓','lahmacun',265],['🍯','dilim baklav
  ['🍰','dilim çikolatalı pasta',445],['🥐','kruvasan',245],['🍩','donut',250],['🫖','iki şekerli çay',33],['🍪','kurabiye',95],['🧆','içli köfte',180],['🍢','porsiyon Adana kebap',560]];
 const ANIMALS=[['🐦','sinek kuşunun günlük enerjisi',10],['🐈','ev kedisinin günlük ihtiyacı',250],['🐕','orta boy köpeğin günlük ihtiyacı',1000],['🐎','çalışan bir atın günlük harcaması',20000]];
 let vitShift=0;
-function vitrin(st){
+function vitrin(st,want=7){
   const t=Math.max(0,st.total), day=dayDiff(st.start,st.today), J=t*4184, w=st.T.w;
   if(t<=0) return [['🦠','BAŞLANGIÇ','Kalori canavarın ilk kapanan günü bekliyor. Günün sonunda “Günü kapat” demeyi unutma; vitrin o an açılır.']];
   const C=st.series.filter(p=>p.closed), best=C.reduce((b,p)=>!b||p.deficit>b.deficit?p:b,null), wk=C.filter(p=>dayDiff(p.d,st.today)<7).reduce((a,p)=>a+p.deficit,0);
@@ -840,7 +842,7 @@ function vitrin(st){
     ()=>st.cal&&st.cal.pred>=0.3?['🔬','SAĞLAMA',`İlk tartıdan beri kumbara <b>${fmtD(st.cal.pred)} kg</b> öngördü, tartının trendi <b>${fmtD(st.cal.obs)} kg</b> gösteriyor. Uyum <b>%${fmt(100*st.cal.ratio)}</b>${st.cal.ready?'':' (henüz erken)'}.`]:null,
     ()=>st.pace>0?['📈','TEMPO',`Bu tempoyla haftada ~<b>${fmt(st.pace*7/7.7)} g</b>, ayda ~<b>${fmt1(st.pace*30/7700)} kg</b> yağ eriyor.`]:null,
   ].map(f=>f()).filter(Boolean);
-  const k=Math.min(7,pool.length), start=((day*5+vitShift*k)%pool.length+pool.length)%pool.length;
+  const k=Math.min(want,pool.length), start=((day*5+vitShift*k)%pool.length+pool.length)%pool.length;
   return Array.from({length:k},(_,j)=>pool[(start+j)%pool.length]);
 }
 
@@ -1036,6 +1038,16 @@ document.addEventListener('change',e=>{ const t=e.target; if(t.dataset?.qid) set
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList?.contains('qin')){ e.preventDefault(); e.target.blur(); } });
 function qtyTxt(e){ return e.unit==='u'?`${fmt1(e.qty)} ${e.uname||'birim'}${e.pct<100?` · %${e.pct}`:''}`:`${fmt(e.qty)} g${e.pct<100?` · %${e.pct}`:''}`; }
 
+const vitrinHTML=(st,k)=>`<div class="row"><h2>Vitrin</h2><button class="btn sm ghost" id="vitMore" type="button">🔄 Başka göster</button></div>${vitrin(st,k).map(([e,c,t])=>`<div class="vit"><span class="e">${e}</span><span><span class="vtag">${c}</span>${t}</span></div>`).join('')}`;
+/* Masaüstünde üç sütun aynı hizada bitsin: Vitrin, sağ sütun diğer ikisinin boyuna yetişene kadar madde ekler; kalan birkaç pikseli son kartlar esneyerek kapatır */
+function fitHome(){ const v=$('#v-home'); if(!lastSt||document.documentElement.dataset.layout!=='desk'||!v.classList.contains('active')) return;
+  const cols=[...v.querySelectorAll(':scope>.col')]; if(cols.length<3) return;
+  v.classList.add('measuring'); const H=c=>c.getBoundingClientRect().height, target=Math.max(H(cols[0]),H(cols[1])), vit=$('#vitrin');
+  let k=3; vit.innerHTML=vitrinHTML(lastSt,k);
+  while(k<40){ vit.innerHTML=vitrinHTML(lastSt,k+1); if(H(cols[2])>target+1||vit.querySelectorAll('.vit').length<=k){ vit.innerHTML=vitrinHTML(lastSt,k); break; } k++; }
+  v.classList.remove('measuring'); }
+let fitT; const fitSoon=()=>{ clearTimeout(fitT); fitT=setTimeout(fitHome,60); };
+addEventListener('resize',fitSoon);
 function renderHome(st){
   const s=st.s,T=st.T;
   const vNow=(s.vacations||[]).find(v=>v.from<=st.today&&(v.to||v.from)>=st.today), vNext=(s.vacations||[]).filter(v=>v.from>st.today&&dayDiff(st.today,v.from)<=7).sort((a,b)=>a.from<b.from?-1:1)[0];
@@ -1091,7 +1103,7 @@ function renderHome(st){
   $('#forecast').innerHTML=`<h2>Rota tahmini</h2>${cb}${cal&&cal.ready?'<div class="muted small" style="margin-top:12px">📒 Yalnızca kumbaraya göre:</div>':''}${fc}<p class="muted small" style="margin-top:10px">Her kapanan günle yeniden hesaplanır. Kapatılmayan gün kumbaraya 0 yazar, yani deftersiz gün tahmini geriye iter. 🧳 Tatil günleri tahmine katılmaz; takvim o kadar ileri kayar${st.vacTotal?` (şu an +${st.vacTotal} gün)`:''}.</p>`;
   $('#scaleCard').innerHTML=scaleCardHTML(st);
   $('#chartCard').innerHTML=`<h2>Yıllık rota</h2>${chartSVG(st)}`;
-  $('#vitrin').innerHTML=`<div class="row"><h2>Vitrin</h2><button class="btn sm ghost" id="vitMore" type="button">🔄 Başka göster</button></div>${vitrin(st).map(([e,c,t])=>`<div class="vit"><span class="e">${e}</span><span><span class="vtag">${c}</span>${t}</span></div>`).join('')}`;
+  $('#vitrin').innerHTML=vitrinHTML(st,7);
   const bl=badges(st), next=bl.filter(b=>!b.done).sort((a,b)=>b.val/b.target-a.val/a.target).slice(0,3);
   $('#nextBadges').innerHTML=`<div class="row"><h2>Rozetler</h2><span class="muted small">${bl.filter(b=>b.done).length} / ${bl.length}</span></div><div class="badges">${next.map(badgeHTML).join('')}</div><p class="muted small" style="margin-top:8px">En yakın üç rozet.</p>`;
   const fi=((dayDiff(st.start,st.today)+factShift)%FACTS.length+FACTS.length)%FACTS.length;   // her güne bir bilgi
@@ -1396,14 +1408,14 @@ let statPage='ozet';
 function setStatPage(p){ statPage=p; $$('#statPage button').forEach(b=>b.classList.toggle('active',b.dataset.sp===p)); $$('#v-stats .sp').forEach(x=>x.style.display=x.id==='sp-'+p?'block':'none'); }
 $('#statPage').addEventListener('click',e=>{ const b=e.target.closest('[data-sp]'); if(b){ setStatPage(b.dataset.sp); window.scrollTo({top:0}); } });
 $('#daysWrap').addEventListener('click',e=>{ if(e.target.closest('#csvBtn')) return statsCSV(); if(e.target.closest('#showAllDays')){ daysShowAll=true; renderDays(lastSt);} });
-document.addEventListener('click',e=>{ if(e.target.closest('#vitMore')){ vitShift++; if(lastSt) renderHome(lastSt); } if(e.target.closest('#factMore')){ factShift++; if(lastSt) renderHome(lastSt); } });
+document.addEventListener('click',e=>{ if(e.target.closest('#vitMore')){ vitShift++; if(lastSt){ renderHome(lastSt); fitHome(); } } if(e.target.closest('#factMore')){ factShift++; if(lastSt){ renderHome(lastSt); fitHome(); } } });
 $('#statSeg').addEventListener('click',e=>{const b=e.target.closest('[data-r]'); if(!b) return; statRange=b.dataset.r; statShowAll=false; $$('#statSeg button').forEach(x=>x.classList.toggle('active',x===b)); if(lastSt) renderStats(lastSt);});
 
 let lastSt=null;
 function render(){
   if(!state.ready) return;
   const st=computeStats(); lastSt=st;
-  renderHome(st); renderStats(st); renderDays(st); renderScale(st); renderBadges(st); renderHistory(st); renderCetvel(); renderSettings(); renderVac(st); fillFoodUI(); updatePreviews(); vacPreview();
+  renderHome(st); fitSoon(); renderStats(st); renderDays(st); renderScale(st); renderBadges(st); renderHistory(st); renderCetvel(); renderSettings(); renderVac(st); fillFoodUI(); updatePreviews(); vacPreview();
   $('#sync').textContent=backend?.name==='firebase'?(navigator.onLine?'☁️ senkron':'☁️ çevrimdışı'):'📱 yerel';
   try{ const bl=badges(st), doneIds=new Set(bl.filter(b=>b.done).map(b=>b.id));
     const stored=JSON.parse(localStorage.getItem(SEEN_KEY)||'[]'), seen=new Set(stored.filter(id=>doneIds.has(id))); // veriler düzelince geri alınan rozetler "görüldü" listesinden de düşer; gerçekten kazanılınca yeniden kutlanır
@@ -1493,7 +1505,7 @@ function processIngest(){ if(!pendingIngest) return; const p=pendingIngest; pend
 /* ---------- formlar ---------- */
 function setForm(f){ $$('#formSeg button').forEach(b=>{ b.classList.toggle('active',b.dataset.f===f); if(b.dataset.f===f) try{ b.scrollIntoView({inline:'center',block:'nearest'}); }catch(_){} }); $$('.frm').forEach(x=>x.style.display=x.id==='f-'+f?'block':'none'); if(f==='weigh') fillWeigh(); updatePreviews(); }
 function go(v,form){ $$('.view').forEach(x=>x.classList.toggle('active',x.id==='v-'+v)); $$('.tabbar button').forEach(b=>b.classList.toggle('active',b.dataset.go===v));
-  if(form&&v==='add') setForm(form); if(form&&v==='stats') setStatPage(form); window.scrollTo({top:0}); }
+  if(form&&v==='add') setForm(form); if(form&&v==='stats') setStatPage(form); if(v==='home') fitSoon(); window.scrollTo({top:0}); }
 $$('.frm input[name=date]').forEach(i=>i.value=todayStr());
 const fo=f=>Object.fromEntries(new FormData(f).entries());
 $('#actSel').innerHTML=Object.entries(ACTS).map(([k,a])=>`<option value="${k}">${a.e} ${a.n}</option>`).join('');
