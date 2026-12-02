@@ -1347,7 +1347,7 @@ function scaleCardHTML(st){
   const today=L.date===st.today;
   return `<div class="row"><h2>⚖️ Tartı</h2><span class="muted small">${today?'✅ bugün tartıldın':`son tartı ${trDate(L.date,{day:'numeric',month:'short'})}`} · bu hafta ${W.days7}/7</span></div>
     <div class="wbig"><b>${fmtD(t.kg)}</b><span class="muted">kg trend</span>${W.recs.length>1?`<span class="small ${deltaCls('kg',t.kg-k0)}">${sgnD(t.kg-k0)} kg ilk tartıdan beri</span>`:'<span class="small muted">· ilk ölçüm, başlangıç noktan</span>'}</div>
-    <p class="hint" style="margin:2px 0 10px">Son ham ölçüm ${fmtD(L.kg)} kg${L.fat?` · %${fmtD(L.fat)} yağ`:''}. Trend, günlük su ve tuz dalgalanmasını süzer; asıl sinyal o.</p>
+    <p class="hint" style="margin:2px 0 10px">Son ham ölçüm ${fmtD(L.kg)} kg${L.fat?` · %${fmtD(L.fat)} yağ`:''}${L.syncedAt?` · 📲 Kestirme ${new Date(L.syncedAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}’de getirdi`:''}. Trend, günlük su ve tuz dalgalanmasını süzer; asıl sinyal o.</p>
     <div class="kgrid">
       ${K('🔥 Yağ oranı',t.fat!=null?'%'+fmtD(t.fat):'—',t.fatKg!=null?`${fmtD(t.fatKg)} kg yağ`:'')}
       ${K('🏋️ Yağsız kütle',t.lean!=null?fmtD(t.lean)+' kg':'—','kas + kemik + su')}
@@ -1363,7 +1363,7 @@ function renderScale(st){
   const W=st.W, el=$('#scaleWrap');
   if(!W){ el.innerHTML=`<div class="card">${scaleCardHTML(st)}</div>`; return; }
   const L=W.last, t=L.t, cal=st.cal;
-  let h=`<div class="card"><div class="row"><h2>Son ölçüm</h2><span class="muted small">${trDate(L.date,{weekday:'short',day:'numeric',month:'long'})}${L.time?' · '+esc(L.time):''}${L.src?' · '+esc(L.src):''}</span></div>
+  let h=`<div class="card"><div class="row"><h2>Son ölçüm</h2><span class="muted small">${trDate(L.date,{weekday:'short',day:'numeric',month:'long'})}${L.time?' · '+esc(L.time):''}${L.src?' · '+esc(L.src):''}${L.syncedAt?` · 📲 kestirme ${new Date(L.syncedAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}`:''}</span></div>
     <div class="kgrid">${WF.filter(f=>L[f.k]!=null).map(f=>{ const f0=W.firstOf(f.k), d=t[f.k]-f0.v;
       return `<div><div class="lbl">${f.e} ${f.n}</div><div class="val">${f.u==='%'?'%':''}${fmtW(f.k,L[f.k])}${f.u&&f.u!=='%'?` <small class="muted">${f.u}</small>`:''}</div><div class="sub">trend ${fmtW(f.k,t[f.k])}${W.recs.length>1&&f0.d!==st.today?` · <span class="${deltaCls(f.k,d)}">${sgnD(d,f.d)}</span>`:''}</div></div>`; }).join('')}</div>
     <div class="g2" style="margin-top:12px"><button class="btn primary" data-go="add" data-form="weigh">⚖️ Ölçüm ekle</button><button class="btn ghost" data-wedit="${L.date}">✏️ Son ölçümü düzenle</button></div>
@@ -1399,7 +1399,7 @@ function renderScale(st){
   // ölçüm geçmişi
   const rows=[...W.recs].reverse();
   h+=`<div class="card wide"><h2>🗂️ Ölçümler</h2><div class="tblwrap"><table class="stbl dense"><tr><th>Tarih</th><th>kg</th><th>Yağ %</th><th>Yağ kg</th><th>Yağsız</th><th>Vis.</th><th>Kaslı</th><th>Su %</th><th></th></tr>
-    ${rows.map(r=>`<tr><td>${trDate(r.date,{day:'numeric',month:'short'})}${r.src==='kestirme'?' 📲':''}</td><td><b>${fmtD(r.kg)}</b></td><td>${fmtW('fat',r.fat)}</td><td>${fmtW('fatKg',r.fatKg)}</td><td>${fmtW('lean',r.lean)}</td><td>${fmtW('visceral',r.visceral)}</td><td>${fmtW('muscle',r.muscle)}</td><td>${fmtW('water',r.water)}</td>
+    ${rows.map(r=>`<tr><td>${trDate(r.date,{day:'numeric',month:'short'})}${r.src==='kestirme'||r.syncedAt?' 📲':''}</td><td><b>${fmtD(r.kg)}</b></td><td>${fmtW('fat',r.fat)}</td><td>${fmtW('fatKg',r.fatKg)}</td><td>${fmtW('lean',r.lean)}</td><td>${fmtW('visceral',r.visceral)}</td><td>${fmtW('muscle',r.muscle)}</td><td>${fmtW('water',r.water)}</td>
       <td><button class="btn sm ghost" data-wedit="${r.date}" title="Düzenle">✏️</button><button class="x" data-del="${r.id}" aria-label="Sil">×</button></td></tr>`).join('')}</table></div>
     <p class="hint" style="margin-top:8px">📲 Kestirme ile gelen. Ayrıntılı değerleri (su, kas, viseral…) ✏️ ile ekleyebilirsin.</p></div>`;
   el.innerHTML=h;
@@ -1470,7 +1470,7 @@ async function FirebaseBackend(cfg){
           const wi=weighFromIngest(r); if(wi) await be.put(wi);
           F.deleteDoc(F.doc(db,'inbox',key,'days',d.id)).catch(e=>toast('⚠️ Kutu temizlenemedi: '+e.code)); }
         if(docs.length){ const last=docs[docs.length-1], qs=last.q.includes('?')?last.q.slice(last.q.indexOf('?')+1):last.q, r=parseIngest(new URLSearchParams(qs));
-          toast(`📬 Kestirmeden veri geldi: ${trDate(r.date,{day:'numeric',month:'long'})}${isFinite(r.active)?` · ${fmt(r.active)} aktif kcal · ${fmt(r.steps)} adım`:''}${isFinite(r.kg)?` · ⚖️ ${fmtD(r.kg)} kg`:''}${docs.length>1?` (${docs.length} gönderim)`:''}`,5000); }
+          toast(`📬 Kestirmeden veri geldi: ${trDate(r.date,{day:'numeric',month:'long'})}${isFinite(r.active)?` · ${fmt(r.active)} aktif kcal · ${fmt(r.steps)} adım`:''}${isFinite(r.kg)?` · ⚖️ ${fmtD(r.kg)} kg`:''}${docs.length>1?` (${docs.length} gönderim)`:''}`,10000); }
         return docs.length; };
       be.checkInbox=async(loud)=>{ try{ const sn=await (F.getDocsFromServer?F.getDocsFromServer(col):F.getDocs(col)); const n=await handle(sn.docs); state.inboxErr=null; state.inboxOk=true; if(loud&&!n) toast('📭 Kutu boş, yeni kayıt yok.'); render(); }
         catch(e){ state.inboxErr='okuma: '+(e.code||e.message); render(); if(loud) toast('⚠️ Kutu okunamadı: '+(e.code||e.message),5000); } };
@@ -1500,7 +1500,7 @@ function processIngest(){ if(!pendingIngest) return; const p=pendingIngest; pend
   if(isFinite(p.active)){ backend.put(healthEntry(p.date,p.active,p.steps,p.km,'kestirme',p.at)); msg.push(`⌚ ${fmt(p.active)} aktif kcal (tabana göre ${sgn(p.active-state.settings.baseline)})`); }
   const w=weighFromIngest(p); if(w){ backend.put(w); msg.push(`⚖️ ${fmtD(w.kg)} kg${w.fat?` · %${fmtD(w.fat)} yağ`:''}`); }
   if(!msg.length) return toast('⚠️ Kestirmeden veri okunamadı.');
-  toast(`${trDate(p.date,{day:'numeric',month:'long'})}: ${msg.join(' · ')} alındı`,5000); }
+  toast(`${trDate(p.date,{day:'numeric',month:'long'})}: ${msg.join(' · ')} alındı`,10000); }
 
 /* ---------- formlar ---------- */
 function setForm(f){ $$('#formSeg button').forEach(b=>{ b.classList.toggle('active',b.dataset.f===f); if(b.dataset.f===f) try{ b.scrollIntoView({inline:'center',block:'nearest'}); }catch(_){} }); $$('.frm').forEach(x=>x.style.display=x.id==='f-'+f?'block':'none'); if(f==='weigh') fillWeigh(); updatePreviews(); }
