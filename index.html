@@ -1252,7 +1252,8 @@ function renderSettings(){
     <button class="btn primary full" id="checkInbox" type="button" style="margin-top:8px">📬 Kutuyu şimdi kontrol et</button>
     <p class="muted small" style="margin-top:8px">${state.inboxErr?`⚠️ Posta kutusu açılamadı (${esc(state.inboxErr)}). Firebase kurallarının güncel olduğundan emin ol.`:state.inboxOk?'✅ Posta kutusu açık ve dinleniyor.':'⏳ Bağlanıyor…'}</p>`
     :'<p class="muted small">Posta kutusu Google ile giriş yapınca oluşur.</p>';
-  $('#modeInfo').innerHTML=backend?.name==='firebase'?`☁️ Bulut modu: ${esc(state.user?.email||'')} hesabıyla tüm cihazlarda senkron.`:`📱 Yerel mod: veriler yalnızca bu tarayıcıda. Firebase ayarlanınca cihazlar arası senkron başlar.`;
+  const si=state.storeInfo;
+  $('#modeInfo').innerHTML=backend?.name==='firebase'?`☁️ Bulut modu: ${esc(state.user?.email||'')} hesabıyla tüm cihazlarda senkron.${si?`<br>🗂️ Depolama: ${si.mode==='days'?`günlük defter düzeni${si.m?.at?` · ${new Date(si.m.at).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})} tarihinde taşındı (${fmt(si.m.moved||0)} kayıt → ${fmt(si.m.days||0)} gün)`:''}`:`eski düzen${si.offline?' (sunucuya ulaşılamadı; bağlantı gelince taşınacak)':''}`}`:''}`:`📱 Yerel mod: veriler yalnızca bu tarayıcıda. Firebase ayarlanınca cihazlar arası senkron başlar.`;
   $('#logoutBtn').style.display=backend?.name==='firebase'?'block':'none';
 }
 function fillFoodUI(){
@@ -1483,20 +1484,54 @@ const LocalBackend={ name:'local',
   async del(id){ state.entries=state.entries.filter(x=>x.id!==id); this.persist(); render(); },
   async saveSettings(s){ state.settings=migrate(s); this.persist(); render(); },
   async replaceAll(d){ state.settings=migrate(d.settings||{}); state.entries=d.entries||[]; this.persist(); render(); } };
+/* ---------- Günlük defter düzeni (Firestore, v2) ----------
+   users/{uid}/days/{YYYY-MM-DD} = { e: { [kayıtId]: kayıt } }  → günde tek belge, okuma sayısı ~15'te bir.
+   Her kayıt kendi alanına (e.<id>) yazılır/silinir: iki cihaz aynı güne aynı anda yazsa da birbirini ezmez.
+   Eski düzen (users/{uid}/entries/{id}) taşımadan sonra yedek olarak durur; taşıma işareti users/{uid}/meta/store. */
+function makeDayStore(F,db,me,getEntries){
+  const col=()=>F.collection(db,'users',me,'days'), dref=d=>F.doc(db,'users',me,'days',d||'_tarihsiz'),
+        oldCol=()=>F.collection(db,'users',me,'entries'), mref=()=>F.doc(db,'users',me,'meta','store'),
+        FP=id=>new F.FieldPath('e',id), cl=o=>JSON.parse(JSON.stringify(o)),
+        put1=e=>F.setDoc(dref(e.date),{e:{[e.id]:cl(e)}},{mergeFields:[FP(e.id)]});
+  const ds={
+    flatten(snap){ const a=[]; snap.docs.forEach(d=>{ const m=(d.data()||{}).e||{}; for(const k in m) if(m[k]&&typeof m[k]==='object') a.push(m[k]); }); return a; },
+    put(e){ const prev=getEntries().find(x=>x.id===e.id), ps=[];
+      if(prev&&(prev.date||'')!==(e.date||'')) ps.push(F.updateDoc(dref(prev.date),FP(e.id),F.deleteField()).catch(()=>{}));
+      ps.push(put1(e)); return Promise.all(ps); },
+    del(id){ const prev=getEntries().find(x=>x.id===id); return prev?F.updateDoc(dref(prev.date),FP(id),F.deleteField()):Promise.resolve(); },
+    async putAll(arr){ const by={}; for(const e of arr){ if(!e||!e.id) continue; (by[e.date||'_tarihsiz']??={})[e.id]=cl(e); }
+      const days=Object.keys(by);
+      for(let i=0;i<days.length;i+=400){ const b=F.writeBatch(db); for(const d of days.slice(i,i+400)) b.set(dref(d),{e:by[d]},{mergeFields:Object.keys(by[d]).map(FP)}); await b.commit(); }
+      return {n:arr.length,days:days.length}; },
+    async marker(){ try{ const s=await F.getDocFromServer(mref()); return {ok:true,m:s.exists()?s.data():null}; }
+      catch(e){ try{ const s=await F.getDocFromCache(mref()); if(s.exists()) return {ok:true,m:s.data()}; }catch(_){} return {ok:false}; } },
+    async migrate(){ const old=await F.getDocsFromServer(oldCol()), arr=old.docs.map(d=>d.data()).filter(e=>e&&e.id);
+      const r=await ds.putAll(arr);
+      const back=await F.getDocsFromServer(col()), have=new Map(ds.flatten(back).map(e=>[e.id,e]));
+      const miss=arr.filter(e=>JSON.stringify(have.get(e.id))!==JSON.stringify(cl(e)));
+      if(miss.length) throw new Error(`doğrulama: ${miss.length} kayıt birebir eşleşmedi`);
+      const m={v:2,at:Date.now(),moved:arr.length,days:r.days}; await F.setDoc(mref(),m); return m; },
+    /* Taşımadan sonraki 30 gün: eski sürüm açık kalmış bir cihaz eski düzene yazdıysa o kayıtları da taşı */
+    async sweep(m){ if(!m||!m.at||Date.now()-m.at>30*864e5) return 0; let n=0;
+      for(const fld of ['createdAt','editedAt']){ const s=await F.getDocsFromServer(F.query(oldCol(),F.where(fld,'>',m.at)));
+        for(const d of s.docs){ const e=d.data(); if(e&&e.id){ await put1(e); n++; } await F.deleteDoc(d.ref); } }
+      return n; } };
+  return ds;
+}
 async function FirebaseBackend(cfg){
   const V='10.12.2',base=`https://www.gstatic.com/firebasejs/${V}/`;
   const [{initializeApp},A,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
   const app=initializeApp(cfg),auth=A.getAuth(app);
   let db; try{ db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})}); }catch(e){ db=F.getFirestore(app); }
-  let me=null,unsubs=[]; const fail=e=>toast('⚠️ Kayıt hatası: '+(e.code||e.message));
+  let me=null,unsubs=[],store='old',ds=null; const fail=e=>toast('⚠️ Kayıt hatası: '+(e.code||e.message));
   const be={ name:'firebase',
     async signIn(){ const p=new A.GoogleAuthProvider(); try{ await A.signInWithPopup(auth,p);}catch(e){ if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)) await A.signInWithRedirect(auth,p); else toast('Giriş başarısız: '+e.code);} },
     signOut(){ return A.signOut(auth); },
-    async put(e){ F.setDoc(F.doc(db,'users',me,'entries',e.id),clean(e)).catch(fail); },
-    async putMany(arr){ for(const e of arr) F.setDoc(F.doc(db,'users',me,'entries',e.id),clean(e)).catch(fail); },
-    async del(id){ F.deleteDoc(F.doc(db,'users',me,'entries',id)).catch(fail); },
+    async put(e){ if(store==='days') return ds.put(e).catch(fail); F.setDoc(F.doc(db,'users',me,'entries',e.id),clean(e)).catch(fail); },
+    async putMany(arr){ if(store==='days') return ds.putAll(arr).catch(fail); for(const e of arr) F.setDoc(F.doc(db,'users',me,'entries',e.id),clean(e)).catch(fail); },
+    async del(id){ if(store==='days') return ds.del(id).catch(fail); F.deleteDoc(F.doc(db,'users',me,'entries',id)).catch(fail); },
     async saveSettings(s){ F.setDoc(F.doc(db,'users',me,'meta','settings'),clean(migrate(s))).catch(fail); },
-    async replaceAll(d){ for(const e of (d.entries||[])) await F.setDoc(F.doc(db,'users',me,'entries',e.id),clean(e)); await F.setDoc(F.doc(db,'users',me,'meta','settings'),clean(migrate(d.settings||{}))); } };
+    async replaceAll(d){ if(store==='days') await ds.putAll(d.entries||[]); else for(const e of (d.entries||[])) await F.setDoc(F.doc(db,'users',me,'entries',e.id),clean(e)); await F.setDoc(F.doc(db,'users',me,'meta','settings'),clean(migrate(d.settings||{}))); } };
   A.getRedirectResult(auth).catch(()=>{});
   A.onAuthStateChanged(auth,user=>{ unsubs.forEach(u=>u()); unsubs=[];
     if(!user){ me=null; state.user=null; state.ready=false; $('#login').classList.add('show'); return; }
@@ -1526,7 +1561,18 @@ async function FirebaseBackend(cfg){
       state.inboxOk=true; render(); be.checkInbox(false);
     }catch(e){ state.inboxErr=(state.inboxStep||'anahtar')+': '+(e.code||e.message); render(); } };
     if(!be._vis){ be._vis=true; document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&be.checkInbox) be.checkInbox(false); }); }
-    unsubs.push(F.onSnapshot(F.collection(db,'users',me,'entries'),snap=>{ state.entries=snap.docs.map(d=>d.data()); gE=true; chk(); },e=>toast('⚠️ Senkron hatası: '+e.code)));
+    /* Depolama düzeni: işaret yoksa bir kez taşı ve doğrula; sunucuya ulaşılamıyorsa bu oturum eski düzenle devam eder */
+    ds=makeDayStore(F,db,me,()=>state.entries); const uid0=me;
+    (async()=>{ const mk=await ds.marker(); let m=mk.m;
+      if(mk.ok&&!(m&&m.v===2)){ try{ toast('📦 Defter yeni düzene taşınıyor…',6000); m=await ds.migrate();
+          toast(`📦 Defter günlük düzene taşındı: ${fmt(m.moved)} kayıt → ${fmt(m.days)} gün. Eski kayıtlar yedek olarak duruyor.`,10000); }
+        catch(e){ m=null; toast('⚠️ Taşıma yapılamadı, eski düzenle devam ediliyor: '+(e.code||e.message),10000); } }
+      if(me!==uid0) return;
+      store=m&&m.v===2?'days':'old'; state.storeInfo={mode:store,m,offline:!mk.ok};
+      if(store==='days'){ ds.sweep(m).then(n=>{ if(n) toast(`📦 Eski düzende kalan ${n} kayıt da taşındı.`,6000); }).catch(()=>{});
+        unsubs.push(F.onSnapshot(F.collection(db,'users',me,'days'),snap=>{ state.entries=ds.flatten(snap); gE=true; chk(); },e=>toast('⚠️ Senkron hatası: '+e.code))); }
+      else unsubs.push(F.onSnapshot(F.collection(db,'users',me,'entries'),snap=>{ state.entries=snap.docs.map(d=>d.data()); gE=true; chk(); },e=>toast('⚠️ Senkron hatası: '+e.code)));
+    })();
     unsubs.push(F.onSnapshot(F.doc(db,'users',me,'meta','settings'),snap=>{ state.settings=migrate(snap.exists()?snap.data():{}); gS=true; chk(); })); });
   return be;
 }
